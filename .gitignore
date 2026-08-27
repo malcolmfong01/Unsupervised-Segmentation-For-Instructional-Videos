@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# Runtime uploads
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+
+# Python
+*.egg-info/
+.dist-info/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Whisper / model cache
+.cache/
+storage/huggingface/
+
+# Archived original Flask implementation (local reference only)
+legacy/
+
+# Accidental npm CLI output
+11.16.0
+
+# Benchmark videos are large (~2.5GB); keep locally under data/benchmark-videos/
+data/benchmark-videos/**/*.mpg
+data/benchmark-videos/**/*.MPG
