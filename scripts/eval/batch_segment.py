@@ -102,7 +102,27 @@ def _parse_retry_delay_sec(message: str) -> float:
     match = re.search(r"retry in ([0-9.]+)s", message, re.IGNORECASE)
     if match:
         return float(match.group(1)) + 2.0
+    if "503" in message or "UNAVAILABLE" in message:
+        return 90.0
     return 60.0
+
+
+def _is_daily_quota_error(message: str) -> bool:
+    compact = message.upper().replace("_", "")
+    return "PERDAY" in compact or "FREE_TIER_REQUESTS" in message.upper()
+
+
+def _is_retryable_gemini_error(message: str) -> bool:
+    if _is_daily_quota_error(message):
+        return False
+    upper = message.upper()
+    return (
+        "429" in message
+        or "RESOURCE_EXHAUSTED" in upper
+        or "503" in message
+        or "UNAVAILABLE" in upper
+        or "HIGH DEMAND" in upper
+    )
 
 
 def segment(
@@ -128,11 +148,12 @@ def segment(
         except RuntimeError as exc:
             last_error = exc
             message = str(exc)
-            if " 429" not in message or attempt >= max_429_retries:
+            if not _is_retryable_gemini_error(message) or attempt >= max_429_retries:
                 raise
             delay = _parse_retry_delay_sec(message)
             print(
-                f"RETRY {video_id} after 429 ({attempt + 1}/{max_429_retries}) in {delay:.0f}s",
+                f"RETRY {video_id} after Gemini capacity error "
+                f"({attempt + 1}/{max_429_retries}) in {delay:.0f}s",
                 flush=True,
             )
             time.sleep(delay)
@@ -148,14 +169,14 @@ def process_video(
 ) -> None:
     output_path = output_dir / f"{video_id}_segments.json"
     if args.skip_existing and output_path.exists():
-        print(f"SKIP {video_id} (exists)")
+        print(f"SKIP {video_id} (exists)", flush=True)
         return
 
     source = source_dir / f"{video_id}.mp4"
     if not source.is_file():
         raise FileNotFoundError(f"Source video not found: {source}")
 
-    print(f"START {video_id}")
+    print(f"START {video_id}", flush=True)
     video_path = ensure_mp4(source, upload_dir, video_id)
 
     if not args.skip_transcribe:
@@ -169,7 +190,7 @@ def process_video(
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(segments, indent=2), encoding="utf-8")
-    print(f"DONE {video_id} ({len(segments)} segments) -> {output_path}")
+    print(f"DONE {video_id} ({len(segments)} segments) -> {output_path}", flush=True)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -238,7 +259,16 @@ def main() -> int:
             process_video(video_id, args.source_dir, args, args.upload_dir, args.output_dir)
         except Exception as exc:  # noqa: BLE001
             failures.append(f"{video_id}: {exc}")
-            print(f"ERROR {video_id}: {exc}", file=sys.stderr)
+            print(f"ERROR {video_id}: {exc}", file=sys.stderr, flush=True)
+            if _is_daily_quota_error(str(exc)):
+                remaining = video_ids[index + 1 :]
+                print(
+                    "STOP daily Gemini free-tier quota exhausted; "
+                    f"{len(remaining)} video(s) not attempted",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                break
         if args.inter_video_delay > 0 and index + 1 < len(video_ids):
             time.sleep(args.inter_video_delay)
 

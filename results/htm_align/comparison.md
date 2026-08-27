@@ -22,13 +22,14 @@ Sources:
 
 ## This repo
 
-Profile: `htm-align`. Predictions: Whisper-anchored phrases + heuristic grouping (and optional Gemini grouping/labels). Last **complete** n=30 run is **heuristic grouping**, 7 Jul 2026 (`summary.json`). Gemini grouping finished only 3/30 before free-tier quota.
+Profile: `htm-align`. Predictions: Whisper-anchored phrases + heuristic grouping (and optional Gemini grouping/labels). Last **complete** n=30 score is a **mixed** set (5 Gemini grouping + 25 heuristic restored), 27 Aug 2026 (`summary.json`): R@1 **0.821**, mIoU **0.457**, IoU@0.5 **0.414**. Pure heuristic baseline (7 Jul) was essentially the same. Gemini grouping is **5/30** (`---0tKA3iYI`, `--1tgx27xrM`, `--3t0-oT8Y0`, `--nFF98UaVQ`, `-0lIPWuuTW8`); remaining IDs in `data/htm_align/splits/gemini_retry.txt`. Free-tier **20 requests/day** blocks finishing (~several Gemini calls per video).
 
 | Run | n | R@1 | mIoU | IoU@0.1 | IoU@0.3 | IoU@0.5 |
 |-----|--:|----:|-----:|--------:|--------:|--------:|
 | Sample 10, seed 42, IoU refine | 10 | 0.864 | 0.418 | — | — | 0.282 |
 | Sample 30, seed 42, heuristic grouping | **30** | **0.821** | **0.456** | **0.947** | **0.745** | **0.411** |
-| Sample 30 + Gemini grouping | 30 | pending | pending | pending | pending | pending |
+| Sample 30 mixed (5 Gemini + 25 heuristic) | **30** | **0.821** | **0.457** | **0.947** | **0.745** | **0.414** |
+| Sample 30 + Gemini grouping (all) | 30 | blocked (5/30; free-tier 20 req/day) | — | — | — | — |
 | Full 80 | 80 | pending | pending | pending | pending | pending |
 
 Per-video sample-10 table (archived):
@@ -57,8 +58,9 @@ Per-video sample-10 table (archived):
 
 ```bash
 # apps/web/.env.local: SEGMENTATION_PROFILE=htm-align
+# Resume remaining Gemini grouping only:
 python3 scripts/eval/batch_segment.py \
-  --video-list data/htm_align/splits/sample_30_seed42.txt \
+  --video-list data/htm_align/splits/gemini_retry.txt \
   --skip-transcribe --skip-existing
 python3 scripts/eval/evaluate_segments.py
 ```

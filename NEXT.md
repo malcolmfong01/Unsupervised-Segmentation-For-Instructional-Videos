@@ -2,7 +2,7 @@
 
 This document captures the planned evaluation work: where the project stands, what to build next, and how to compare against published baselines without re-implementing them.
 
-**Status (Aug 2026):** Eval is **HTM-Align only** (Tier A dropped in the working tree). Default split: `data/htm_align/splits/sample_30_seed42.txt`. Latest complete scores (heuristic grouping, n=30): R@1 **0.821**, mIoU **0.456**, IoU@0.5 **0.411**. Paper numbers and protocol caveats: [results/htm_align/comparison.md](results/htm_align/comparison.md). Supervisor questions: [docs/supervisor-checkin.md](docs/supervisor-checkin.md). Gemini grouping re-run of 30 videos is still incomplete (quota).
+**Status (27 Aug 2026):** Eval is **HTM-Align only**. Default split: `data/htm_align/splits/sample_30_seed42.txt`. Latest n=30 scores (mixed 5 Gemini + 25 heuristic): R@1 **0.821**, mIoU **0.457**, IoU@0.5 **0.414**. Paper numbers: [results/htm_align/comparison.md](results/htm_align/comparison.md). Supervisor email draft: [docs/supervisor-checkin.md](docs/supervisor-checkin.md). Gemini grouping still **5/30** — resume with `data/htm_align/splits/gemini_retry.txt` after quota/billing.
 
 ---
 
