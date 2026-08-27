@@ -49,7 +49,7 @@ const benchmarkPath = path.join(
 );
 const segments = JSON.parse(fs.readFileSync(benchmarkPath, "utf-8"));
 
-// Segments already have Transcription from original run
+// Segments already include Transcription from a prior benchmark run
 const sampleWords = parseWordTimestamps(
   "[0.00s -> 0.50s] Okay,\n[0.50s -> 1.00s] so\n[1.00s -> 1.50s] as"
 );

@@ -4,27 +4,24 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=lib/transcription-venv.sh
+source "$ROOT/scripts/lib/transcription-venv.sh"
+
 echo "==> Checking FFmpeg..."
 command -v ffmpeg >/dev/null || { echo "Install FFmpeg first: brew install ffmpeg"; exit 1; }
 
-echo "==> Python transcription service..."
-cd services/transcription
-if [[ ! -d .venv ]]; then
-  python3 -m venv .venv
-fi
-source .venv/bin/activate
-pip install -q -r requirements.txt
-deactivate
-cd "$ROOT"
+ensure_transcription_venv
 
 echo "==> Next.js app..."
-cd apps/web
+cd "$ROOT/apps/web"
 npm install
 if [[ ! -f .env.local ]]; then
   cp .env.local.example .env.local
   echo "Created apps/web/.env.local — add your GEMINI_API_KEY before using segments/summary."
 fi
-cd "$ROOT"
 
 echo ""
-echo "Setup done. Run: ./scripts/run-all.sh"
+echo "Setup done."
+echo "  1. Edit apps/web/.env.local and set GEMINI_API_KEY"
+echo "  2. Run: ./scripts/run-all.sh"
+echo "     Or: npm run start"
