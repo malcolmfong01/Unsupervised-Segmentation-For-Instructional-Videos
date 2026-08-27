@@ -35,6 +35,7 @@ const TITLE_DISCIPLINE = `## Specific Title Discipline
 - Use semantic titles that preview the actual value of the segment (e.g. "Review Maintenance Tips", not "Important Tip").`;
 
 const FIELD_GUIDANCE = `## Field guidance
+- Title: short imperative phrase (e.g. "Loosen lug nuts on ground", "Locate spare and jack").
 - Description: one segment = one primary action; state what is seen and what the instructor does (not a list of unrelated tips).`;
 
 const SELF_CHECK = `## Before you respond, verify
@@ -79,6 +80,11 @@ export function segmentationPrompt(
 ## Task
 Segment the instructional video "${videoName}".
 Return ONLY a JSON object (no markdown, no commentary) with a "segments" array.
+
+Each segment must use exactly these keys:
+- "Title" (string)
+- "Timestamps" (string)
+- "Description" (string)
 
 ${STRUCTURAL_GUARDRAILS}
 
