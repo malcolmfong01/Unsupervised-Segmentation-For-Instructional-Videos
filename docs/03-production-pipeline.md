@@ -1,6 +1,6 @@
 # Production Pipeline
 
-End-to-end flow: **upload → transcribe → segments or summary**.
+End-to-end flow: **upload → transcribe → generate segments + summary**.
 
 ## 1. Upload (`POST /api/upload`)
 
@@ -24,28 +24,41 @@ Triggered by the upload route via `POST http://localhost:8001/transcribe`.
 [1.45s -> 1.80s] world
 ```
 
-## 3. Segments (`POST /api/segments`)
+## 3. Process (`POST /api/process`) — web UI
 
 Body: `{ "videoId": "..." }`
+
+Used by the **Generate results** button. Runs segments and summary in parallel after a single Gemini video upload:
 
 1. Resolve video path and `word_timestamps.txt` under `storage/uploads/`
 2. Upload video to Gemini Files API; poll until active
 3. Model: `GEMINI_MODEL` (default `gemini-2.5-flash`)
-4. Segmentation prompt → JSON array of steps (Title, Timestamps, Description)
-5. Parse response; merge Whisper words into each segment’s `Transcription` field
-6. Save `{videoId}_segments.json` and return segments to the client
+4. Parallel Gemini calls: segmentation prompt + summary prompt
+5. Parse responses; merge Whisper words into each segment’s `Transcription` field
+6. Save `{videoId}_segments.json` and `{videoId}_summary.json`
+7. Return `{ segments, summary }` to the client
 
-## 4. Summary (`POST /api/summary`)
+## 4. Segments (`POST /api/segments`) — standalone / eval
 
 Body: `{ "videoId": "..." }`
 
-Same Gemini upload flow with the summary prompt (Title, Duration, MainPoints, Summary, Keywords). Saves `{videoId}_summary.json`. No Whisper merge.
+Same segmentation flow as step 3, but segment-only. Saves `{videoId}_segments.json` and returns the segment array. Used by batch eval scripts (`NEXT.md`).
 
-## 5. UI
+## 5. Summary (`POST /api/summary`) — standalone
 
+Body: `{ "videoId": "..." }`
+
+Summary-only Gemini flow (Title, Duration, MainPoints, Summary, Keywords). Saves `{videoId}_summary.json`. No Whisper merge.
+
+## 6. Status (`GET /api/status`)
+
+Polled by `useSystemStatus` (15s interval + refetch on window focus). Checks transcription service health and whether `GEMINI_API_KEY` is set. Drives the **System Status** panel and enables/disables **Generate results**.
+
+## 7. UI
+
+- **Status:** `SystemStatus` — transcription + Gemini readiness
 - **Upload:** `UploadForm` → shows video player when complete
-- **Segments:** `VideoProcessor` → table via `SegmentTable`
-- **Summary:** `SummaryCard` with title, duration, keywords, main points, paragraph
+- **Results:** `VideoProcessor` → **Generate results** → tabs for `SegmentTable` and `SummaryCard`
 
 ## FFmpeg operations
 
@@ -58,11 +71,11 @@ Same Gemini upload flow with the summary prompt (Title, Duration, MainPoints, Su
 
 - Missing file on upload: `400` with message
 - Transcription service down: upload fails with connection error
-- Missing `GEMINI_API_KEY`: segments/summary return `500` with clear message
+- Missing `GEMINI_API_KEY`: process/segments/summary return `500` with clear message
 - Invalid Gemini JSON: parse error; raw response may be saved as `{videoId}_segments_raw.txt`
 
 ## Performance
 
 - Transcription time scales with video duration (CPU/GPU bound).
-- Gemini upload and generation add network latency; large files wait on File API activation.
+- `/api/process` uploads the video to Gemini once and runs segment + summary generation in parallel (faster than two sequential UI calls).
 - Upload request blocks until Whisper finishes (no background queue).

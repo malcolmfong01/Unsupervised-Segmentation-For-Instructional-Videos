@@ -27,7 +27,9 @@ flowchart TB
 flowchart TB
   subgraph web [apps/web - Next.js]
     Page[Upload page]
+    API_status["GET /api/status"]
     API_up["POST /api/upload"]
+    API_proc["POST /api/process"]
     API_seg["POST /api/segments"]
     API_sum["POST /api/summary"]
   end
@@ -42,11 +44,14 @@ flowchart TB
   end
 
   Page --> API_up
+  Page --> API_status
   API_up --> FF
   API_up --> trans
   trans --> Storage[(storage/uploads)]
+  API_proc --> Gemini
   API_seg --> Gemini
   API_sum --> Gemini
+  API_proc --> Storage
   API_seg --> Storage
 ```
 
@@ -62,7 +67,7 @@ flowchart TB
 
 ## Session / state model
 
-Stateless API: upload returns a `videoId` (filename stem). The client passes `videoId` to segment/summary endpoints. The server resolves paths under `storage/uploads/`.
+Stateless API: upload returns a `videoId` (filename stem). The client passes `videoId` to `/api/process` (UI) or to `/api/segments` / `/api/summary` individually (scripts, eval). The server resolves paths under `storage/uploads/`.
 
 ## Dependencies between services
 

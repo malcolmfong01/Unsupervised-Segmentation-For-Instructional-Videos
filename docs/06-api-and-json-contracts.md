@@ -25,16 +25,74 @@
 ```json
 {
   "success": true,
-  "videoId": "my_video",
-  "videoUrl": "/api/uploads/my_video.mp4",
-  "transcriptionStatus": "completed",
-  "wordTimestampsPath": "storage/uploads/word_timestamps.txt"
+  "data": {
+    "videoId": "my_video",
+    "videoUrl": "/api/uploads/my_video.mp4",
+    "mimeType": "video/mp4",
+    "transcriptionStatus": "completed"
+  }
 }
 ```
 
 **Errors:** 400 invalid file, 413 too large, 500 transcription failure.
 
-### `POST /api/segments`
+### `GET /api/status`
+
+Polled by the web UI (`useSystemStatus`: every 15s + on window focus).
+
+**Response (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "transcription": {
+      "ok": true,
+      "url": "http://localhost:8001",
+      "model": "distil-large-v3",
+      "error": null
+    },
+    "gemini": {
+      "ok": true,
+      "model": "gemini-2.5-flash",
+      "error": null
+    },
+    "ready": true
+  }
+}
+```
+
+### `POST /api/process`
+
+**Request:** `application/json`
+
+```json
+{ "videoId": "my_video" }
+```
+
+Runs segments and summary in parallel after one Gemini upload. Used by the web UI **Generate results** button.
+
+**Response (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "segments": [ { "Title": "...", "Timestamps": "0:00-0:30", "Description": "...", "Transcription": "..." } ],
+    "summary": {
+      "Title": "...",
+      "Duration": "3:20",
+      "MainPoints": ["..."],
+      "Summary": "...",
+      "Keywords": ["..."]
+    }
+  }
+}
+```
+
+### Segments (`POST /api/segments`)
+
+Standalone segment generation. Same segment array shape as `POST /api/process` → `data.segments`. Used by batch eval scripts.
 
 **Request:** `application/json`
 
@@ -83,7 +141,11 @@ Serves uploaded video files for `<video src>` playback.
 ### `GET /health`
 
 ```json
-{ "status": "ok" }
+{
+  "status": "ok",
+  "whisper_model": "distil-large-v3",
+  "whisper_device": "cpu"
+}
 ```
 
 ### `POST /transcribe`

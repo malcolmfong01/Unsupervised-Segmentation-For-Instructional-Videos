@@ -1,0 +1,57 @@
+[
+  {
+    "start": 58.34,
+    "end": 101.587,
+    "label": "you've got two cups of granulated sugar 2/3 cup of light corn syrup 3/4 cup of water and then some kind of a flavoring"
+  },
+  {
+    "start": 103.793,
+    "end": 105.715,
+    "label": "you need a saucepan"
+  },
+  {
+    "start": 105.98,
+    "end": 108.715,
+    "label": "you need a spatula"
+  },
+  {
+    "start": 124.592,
+    "end": 131.934,
+    "label": "you will also need a thermometer to monitor the temperature"
+  },
+  {
+    "start": 196.496,
+    "end": 198.34,
+    "label": "pour sugar into the pan"
+  },
+  {
+    "start": 273.059,
+    "end": 274.705,
+    "label": "add flavouring"
+  },
+  {
+    "start": 277.34,
+    "end": 293.3,
+    "label": "stir it up"
+  },
+  {
+    "start": 300.09,
+    "end": 306.496,
+    "label": "pour it into the baking pan"
+  },
+  {
+    "start": 321.496,
+    "end": 324.601,
+    "label": "you just take a regular little pizza cutter"
+  },
+  {
+    "start": 324.601,
+    "end": 354.54,
+    "label": "use the pizza cutter to score this"
+  },
+  {
+    "start": 415.715,
+    "end": 426.746,
+    "label": "take some powdered sugar and shake it around"
+  }
+]

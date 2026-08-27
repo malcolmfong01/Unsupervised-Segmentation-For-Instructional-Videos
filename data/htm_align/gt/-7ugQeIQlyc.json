@@ -1,0 +1,37 @@
+[
+  {
+    "start": 51.23,
+    "end": 56.809,
+    "label": "add two tablespoons of olive oil to the broccoli"
+  },
+  {
+    "start": 62.527,
+    "end": 71.48,
+    "label": "add mac and cheese powder"
+  },
+  {
+    "start": 101.043,
+    "end": 114.715,
+    "label": "line the broccoli up on the grid"
+  },
+  {
+    "start": 135.574,
+    "end": 140.449,
+    "label": "put olive oil with the sriracha powder"
+  },
+  {
+    "start": 175.755,
+    "end": 180.73,
+    "label": "sprinkle that over kale"
+  },
+  {
+    "start": 190.481,
+    "end": 195.402,
+    "label": "give everything a little twist"
+  },
+  {
+    "start": 195.402,
+    "end": 209.746,
+    "label": "lay kale out on the tray"
+  }
+]

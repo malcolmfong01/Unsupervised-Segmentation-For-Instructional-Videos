@@ -91,38 +91,73 @@ async function streamJsonResponse(
   return data;
 }
 
-export async function generateSegments(
-  videoPath: string,
-  wordTimestampsPath: string
-): Promise<{ segments: Segment[]; outputPath: string }> {
-  const client = getClient();
-  const model = getGeminiModel();
-  const videoName = path.parse(videoPath).name;
-
-  const uploaded = await uploadVideo(client, videoPath);
-  const fileUri = uploaded.uri;
-  if (!fileUri) throw new Error("Uploaded file has no URI");
-
-  let rawJson: string;
+async function streamWithSchemaFallback(
+  client: GoogleGenAI,
+  model: string,
+  fileUri: string,
+  mimeType: string,
+  promptText: string,
+  responseJsonSchema?: unknown
+): Promise<string> {
   try {
-    rawJson = await streamJsonResponse(
+    return await streamJsonResponse(
       client,
       model,
       fileUri,
-      uploaded.mimeType ?? "video/mp4",
-      segmentationPrompt(videoName, getSegmentGranularity()),
-      SEGMENT_RESPONSE_JSON_SCHEMA
+      mimeType,
+      promptText,
+      responseJsonSchema
     );
   } catch {
-    rawJson = await streamJsonResponse(
+    return streamJsonResponse(
       client,
       model,
       fileUri,
-      uploaded.mimeType ?? "video/mp4",
-      segmentationPrompt(videoName, getSegmentGranularity())
+      mimeType,
+      promptText
     );
   }
+}
 
+async function fetchSegmentRawJson(
+  client: GoogleGenAI,
+  model: string,
+  fileUri: string,
+  mimeType: string,
+  videoName: string
+): Promise<string> {
+  return streamWithSchemaFallback(
+    client,
+    model,
+    fileUri,
+    mimeType,
+    segmentationPrompt(videoName, getSegmentGranularity()),
+    SEGMENT_RESPONSE_JSON_SCHEMA
+  );
+}
+
+async function fetchSummaryRawJson(
+  client: GoogleGenAI,
+  model: string,
+  fileUri: string,
+  mimeType: string,
+  videoName: string
+): Promise<string> {
+  return streamWithSchemaFallback(
+    client,
+    model,
+    fileUri,
+    mimeType,
+    summaryPrompt(videoName),
+    SUMMARY_RESPONSE_JSON_SCHEMA
+  );
+}
+
+async function parseSegmentsRawJson(
+  rawJson: string,
+  videoName: string,
+  wordTimestampsPath: string
+): Promise<Segment[]> {
   let segments: Segment[];
   try {
     segments = parseSegmentsJson(rawJson);
@@ -136,10 +171,38 @@ export async function generateSegments(
       parseErr instanceof Error ? parseErr.message : "Invalid JSON";
     throw new Error(`${hint} (raw response saved to ${debugPath})`);
   }
+
   const wordContent = await fs.readFile(wordTimestampsPath, "utf-8");
-  segments = attachTranscriptionToSegments(
+  return attachTranscriptionToSegments(
     segments,
     parseWordTimestamps(wordContent)
+  );
+}
+
+export async function generateSegments(
+  videoPath: string,
+  wordTimestampsPath: string
+): Promise<{ segments: Segment[]; outputPath: string }> {
+  const client = getClient();
+  const model = getGeminiModel();
+  const videoName = path.parse(videoPath).name;
+
+  const uploaded = await uploadVideo(client, videoPath);
+  const fileUri = uploaded.uri;
+  if (!fileUri) throw new Error("Uploaded file has no URI");
+
+  const mimeType = uploaded.mimeType ?? "video/mp4";
+  const rawJson = await fetchSegmentRawJson(
+    client,
+    model,
+    fileUri,
+    mimeType,
+    videoName
+  );
+  const segments = await parseSegmentsRawJson(
+    rawJson,
+    videoName,
+    wordTimestampsPath
   );
 
   const outputPath = path.join(
@@ -162,31 +225,77 @@ export async function generateSummary(
   const fileUri = uploaded.uri;
   if (!fileUri) throw new Error("Uploaded file has no URI");
 
-  let rawJson: string;
-  try {
-    rawJson = await streamJsonResponse(
-      client,
-      model,
-      fileUri,
-      uploaded.mimeType ?? "video/mp4",
-      summaryPrompt(videoName),
-      SUMMARY_RESPONSE_JSON_SCHEMA
-    );
-  } catch {
-    rawJson = await streamJsonResponse(
-      client,
-      model,
-      fileUri,
-      uploaded.mimeType ?? "video/mp4",
-      summaryPrompt(videoName)
-    );
-  }
-
+  const mimeType = uploaded.mimeType ?? "video/mp4";
+  const rawJson = await fetchSummaryRawJson(
+    client,
+    model,
+    fileUri,
+    mimeType,
+    videoName
+  );
   const summary = parseSummaryJson(rawJson);
   const outputPath = path.join(getUploadDir(), `${videoName}_summary.json`);
   await fs.writeFile(outputPath, JSON.stringify(summary, null, 4), "utf-8");
 
   return { summary, outputPath };
+}
+
+export async function generateSegmentsAndSummary(
+  videoPath: string,
+  wordTimestampsPath: string
+): Promise<{
+  segments: Segment[];
+  summary: Summary;
+  segmentsOutputPath: string;
+  summaryOutputPath: string;
+}> {
+  const client = getClient();
+  const model = getGeminiModel();
+  const videoName = path.parse(videoPath).name;
+
+  const uploaded = await uploadVideo(client, videoPath);
+  const fileUri = uploaded.uri;
+  if (!fileUri) throw new Error("Uploaded file has no URI");
+
+  const mimeType = uploaded.mimeType ?? "video/mp4";
+  const [segmentsRaw, summaryRaw] = await Promise.all([
+    fetchSegmentRawJson(client, model, fileUri, mimeType, videoName),
+    fetchSummaryRawJson(client, model, fileUri, mimeType, videoName),
+  ]);
+
+  const [segments, summary] = await Promise.all([
+    parseSegmentsRawJson(segmentsRaw, videoName, wordTimestampsPath),
+    Promise.resolve(parseSummaryJson(summaryRaw)),
+  ]);
+
+  const segmentsOutputPath = path.join(
+    getUploadDir(),
+    `${videoName}_segments.json`
+  );
+  const summaryOutputPath = path.join(
+    getUploadDir(),
+    `${videoName}_summary.json`
+  );
+
+  await Promise.all([
+    fs.writeFile(
+      segmentsOutputPath,
+      JSON.stringify(segments, null, 4),
+      "utf-8"
+    ),
+    fs.writeFile(
+      summaryOutputPath,
+      JSON.stringify(summary, null, 4),
+      "utf-8"
+    ),
+  ]);
+
+  return {
+    segments,
+    summary,
+    segmentsOutputPath,
+    summaryOutputPath,
+  };
 }
 
 export async function resolveVideoPath(videoId: string): Promise<string> {

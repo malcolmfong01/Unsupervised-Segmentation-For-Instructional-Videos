@@ -54,7 +54,7 @@ Open http://localhost:3000. See [README.md](../README.md) for troubleshooting an
 
 | Layer | Implementation |
 |-------|----------------|
-| Web UI | Next.js 15 (App Router) |
+| Web UI | Next.js 16 (App Router) |
 | Transcription | FastAPI + faster-whisper |
 | Segmentation / summary | Next.js API routes + `@google/genai` |
 | Research tools | `scripts/` CLIs |

@@ -1,0 +1,82 @@
+[
+  {
+    "start": 71.699,
+    "end": 79.59,
+    "label": "fire up stove"
+  },
+  {
+    "start": 97.48,
+    "end": 102.027,
+    "label": "the water is just starting to come to a boil"
+  },
+  {
+    "start": 101.98,
+    "end": 111.23,
+    "label": "dump in cup of white sugar"
+  },
+  {
+    "start": 106.246,
+    "end": 134.246,
+    "label": "keep stirring and stirring"
+  },
+  {
+    "start": 136.293,
+    "end": 139.465,
+    "label": "take the pot off the stove"
+  },
+  {
+    "start": 145.246,
+    "end": 152.824,
+    "label": "pour it in a cup"
+  },
+  {
+    "start": 155.95,
+    "end": 166.136,
+    "label": "pour it in a little squeeze bottle"
+  },
+  {
+    "start": 180.871,
+    "end": 185.793,
+    "label": "put this lid on"
+  },
+  {
+    "start": 194.88,
+    "end": 201.71,
+    "label": "cut my lemons and limes"
+  },
+  {
+    "start": 210.871,
+    "end": 250.774,
+    "label": "squeeze lemons"
+  },
+  {
+    "start": 259.819,
+    "end": 266.0,
+    "label": "dump lemon juice in the measuring cup"
+  },
+  {
+    "start": 274.34,
+    "end": 277.012,
+    "label": "take syrup"
+  },
+  {
+    "start": 278.309,
+    "end": 284.434,
+    "label": "pour syrup in the cup"
+  },
+  {
+    "start": 302.136,
+    "end": 313.199,
+    "label": "bottle the juice"
+  },
+  {
+    "start": 351.278,
+    "end": 361.121,
+    "label": "take an egg white"
+  },
+  {
+    "start": 379.295,
+    "end": 384.293,
+    "label": "shaking the bottle"
+  }
+]

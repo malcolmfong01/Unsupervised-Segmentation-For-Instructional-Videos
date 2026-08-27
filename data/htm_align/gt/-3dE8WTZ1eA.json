@@ -1,0 +1,57 @@
+[
+  {
+    "start": 36.863,
+    "end": 40.722,
+    "label": "cut the bell pepper"
+  },
+  {
+    "start": 40.894,
+    "end": 45.222,
+    "label": "roll up our cabbage and shred it"
+  },
+  {
+    "start": 45.503,
+    "end": 49.988,
+    "label": "add chicken stripes into a bowl"
+  },
+  {
+    "start": 50.223,
+    "end": 57.222,
+    "label": "add peri-peri sauce on top of the chicken"
+  },
+  {
+    "start": 57.475,
+    "end": 63.628,
+    "label": "mix the sauce and chicken strips"
+  },
+  {
+    "start": 64.146,
+    "end": 73.933,
+    "label": "add your chicken strips straight into the heated pan"
+  },
+  {
+    "start": 74.285,
+    "end": 84.109,
+    "label": "add gingers, some carrots that are thinly sliced, red onion, and thinly sliced our peppers"
+  },
+  {
+    "start": 84.472,
+    "end": 90.832,
+    "label": "toss all of that around for a few minutes"
+  },
+  {
+    "start": 91.002,
+    "end": 94.191,
+    "label": "shred spring onion up"
+  },
+  {
+    "start": 94.62,
+    "end": 101.645,
+    "label": "add both spring onion and cabbage"
+  },
+  {
+    "start": 117.189,
+    "end": 121.56,
+    "label": "sprinkle the spring onion directly onto the top"
+  }
+]

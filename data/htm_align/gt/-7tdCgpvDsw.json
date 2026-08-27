@@ -1,0 +1,87 @@
+[
+  {
+    "start": 56.115,
+    "end": 58.449,
+    "label": "lit a fire in the firebox"
+  },
+  {
+    "start": 58.449,
+    "end": 69.824,
+    "label": "set and get my soapstone down on the low side"
+  },
+  {
+    "start": 69.824,
+    "end": 76.074,
+    "label": "set my heat deflector over on the right side"
+  },
+  {
+    "start": 76.543,
+    "end": 85.777,
+    "label": "set my grill grids up top"
+  },
+  {
+    "start": 121.527,
+    "end": 131.371,
+    "label": "put bacon on the grid"
+  },
+  {
+    "start": 137.211,
+    "end": 141.873,
+    "label": "take bacon off and set aside"
+  },
+  {
+    "start": 153.662,
+    "end": 162.793,
+    "label": "lay down just a little bit of butter on soapstone"
+  },
+  {
+    "start": 170.652,
+    "end": 175.824,
+    "label": "put the bread on soapstone"
+  },
+  {
+    "start": 175.824,
+    "end": 179.465,
+    "label": "we flip the bread over"
+  },
+  {
+    "start": 193.59,
+    "end": 198.137,
+    "label": "flip these two breads over"
+  },
+  {
+    "start": 198.137,
+    "end": 200.418,
+    "label": "get the middle piece off"
+  },
+  {
+    "start": 210.272,
+    "end": 219.402,
+    "label": "lay down just a little mayo on the inside of the bread"
+  },
+  {
+    "start": 221.449,
+    "end": 237.277,
+    "label": "put some lettuce down"
+  },
+  {
+    "start": 240.403,
+    "end": 249.121,
+    "label": "put bacon down"
+  },
+  {
+    "start": 249.121,
+    "end": 257.543,
+    "label": "put slices of tomato on each side"
+  },
+  {
+    "start": 259.043,
+    "end": 261.574,
+    "label": "put the little roll in the middle"
+  },
+  {
+    "start": 261.574,
+    "end": 265.777,
+    "label": "flip the sandwich over"
+  }
+]

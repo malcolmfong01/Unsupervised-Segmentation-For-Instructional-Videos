@@ -15,6 +15,6 @@
     "build:web": "npm run build --prefix apps/web",
     "dev:transcription": "bash scripts/start-transcription.sh",
     "setup:transcription": "bash -c 'ROOT=\"$PWD\" source scripts/lib/transcription-venv.sh && ensure_transcription_venv'",
-    "validate:benchmarks": "npx tsx scripts/validate_benchmark_schema.ts"
+    "validate:benchmarks": "npx tsx scripts/test/validate_benchmark_schema.ts"
   }
 }

@@ -6,7 +6,7 @@
 
 ## Stack
 
-- **Web:** Next.js 15 (App Router)
+- **Web:** Next.js 16 (App Router)
 - **Speech:** faster-whisper via FastAPI (`services/transcription`)
 - **Segmentation / summary:** Google Gemini (`apps/web/lib/gemini.ts`)
 
@@ -20,7 +20,7 @@ Long instructional videos (coffee brewing, CPR, jump-starting a car, changing a 
 
 1. **Action segmentation** — Divide a video into instructional steps with title, timestamps, description, and aligned speech transcription.
 2. **Video summary** — Produce structured summary JSON (title, duration, main points, paragraph summary, keywords).
-3. **Web upload workflow** — User uploads a video, waits for transcription, then requests segments or summary.
+3. **Web upload workflow** — User uploads a video, waits for transcription, then generates segments and summary together.
 4. **Research experiments** (offline) — Frame extraction, scene detection, visual clustering, image captioning via `scripts/`.
 
 ## Video domains (benchmark dataset)
@@ -49,7 +49,7 @@ Format: mostly `.mpg` (MPEG). Demo video: `making-coffee.mp4` (referenced in gro
 
 ## Goals
 
-1. **End-to-end workflow** — Upload → transcribe → segments or summary.
+1. **End-to-end workflow** — Upload → transcribe → segments + summary.
 2. **Modular structure** — Monorepo with Next.js, typed contracts, separated transcription service.
 3. **Clear UI** — React components for upload, segment table, and summary card.
 4. **Benchmarks** — `data/benchmark-videos/` and `reference/` for evaluation and comparison.

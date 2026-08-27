@@ -14,7 +14,7 @@ data/benchmark-videos/
 ```
 
 Ground-truth segment notes: `ground-truths.txt`  
-Sample MP4: `making-coffee.mp4`
+Sample MP4: `making-coffee.mp4` (local only; video files are gitignored)
 
 Convert for upload tests:
 

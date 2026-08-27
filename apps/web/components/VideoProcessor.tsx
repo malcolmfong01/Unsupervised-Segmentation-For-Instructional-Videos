@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useSystemStatus } from "@/hooks/useSystemStatus";
 import type { Segment, Summary } from "@unsupervised-segmentation/shared";
 import {
   Alert,
@@ -47,48 +48,29 @@ export function VideoProcessor({ videoId }: VideoProcessorProps) {
   const [segments, setSegments] = useState<Segment[] | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [geminiReady, setGeminiReady] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setGeminiReady(json.data.gemini.ok);
-      })
-      .catch(() => setGeminiReady(false));
-  }, []);
+  const { geminiReady } = useSystemStatus();
 
   async function runAll() {
     setLoading(true);
     setError(null);
     setSegments(null);
     setSummary(null);
+    setLoadingStep("Generating segments and summary…");
 
     try {
-      setLoadingStep("Generating segments…");
-      const segmentsRes = await fetch("/api/segments", {
+      const res = await fetch("/api/process", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ videoId }),
       });
-      const segmentsJson = await segmentsRes.json();
-      if (!segmentsRes.ok || !segmentsJson.success) {
-        throw new Error(segmentsJson.message ?? "Segment generation failed");
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message ?? "Processing failed");
       }
-      setSegments(segmentsJson.data);
 
-      setLoadingStep("Generating summary…");
-      const summaryRes = await fetch("/api/summary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoId }),
-      });
-      const summaryJson = await summaryRes.json();
-      if (!summaryRes.ok || !summaryJson.success) {
-        throw new Error(summaryJson.message ?? "Summary generation failed");
-      }
-      setSummary(summaryJson.data);
+      setSegments(json.data.segments);
+      setSummary(json.data.summary);
       setActiveTab(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Processing failed");
@@ -139,7 +121,7 @@ export function VideoProcessor({ videoId }: VideoProcessorProps) {
 
           {loading && loadingStep && (
             <Alert severity="info" icon={<CircularProgress size={16} />}>
-              {loadingStep} This can take 1–3 minutes.
+              {loadingStep} This can take 1–2 minutes.
             </Alert>
           )}
 

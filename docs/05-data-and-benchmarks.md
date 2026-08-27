@@ -90,21 +90,60 @@ storage/uploads/
 
 Gitignored; not committed.
 
-## Evaluation gap
+## Evaluation
 
-There is **no automated evaluation script** in this repo yet. To benchmark:
+Scripts: `scripts/eval/evaluate_segments.py`, `scripts/eval/batch_segment.py`.
 
-1. Run segmentation on a benchmark video (convert mpg→mp4 if needed).
-2. Compare segment boundaries to `ground-truths.txt` (temporal IoU or boundary F1).
-3. Compare JSON structure to `reference/benchmark-results/*.json`.
+### Tier A layout (`data/eval/tier_a/`)
 
-Optional future script: `scripts/evaluate_segments.py`.
+| File | Purpose |
+|------|---------|
+| `manifest.json` | 10 benchmark videos + `making-coffee` with manual step counts |
+| `making-coffee_gt.json` | Temporal GT for one coffee video (seconds) |
+| `video_list.txt` | All Tier A video IDs |
+
+Run count accuracy:
+
+```bash
+python3 scripts/eval/batch_segment.py \
+  --manifest data/eval/tier_a/manifest.json \
+  --output-dir results/tier_a/predictions
+
+python3 scripts/eval/evaluate_segments.py \
+  --predictions results/tier_a/predictions \
+  --manifest data/eval/tier_a/manifest.json \
+  --mode count \
+  --output results/tier_a
+```
+
+### Tier B layout
+
+- **HTM-Align:** `data/htm_align/` — see [data/htm_align/README.md](../data/htm_align/README.md)
+- **CrossTask:** `data/crosstask/gt/` — converted from official release zip
+
+### Ground truth JSON format
+
+```json
+[{ "start": 44, "end": 77, "label": "Talk about Expresso" }]
+```
+
+Times are in **seconds**. Predictions use the existing segment schema (`Timestamps: "0:44-1:17"`).
+
+### Metrics
+
+| Metric | Tier A | Tier B |
+|--------|--------|--------|
+| Segment count accuracy | Primary | Supplementary |
+| R@1 (start-in-GT) | Optional (`making-coffee`) | Primary |
+| Temporal IoU @ 0.1 / 0.3 / 0.5 | Optional | Primary |
+
+Outputs: `results/{tier}/metrics.csv`, `summary.json`.
 
 ## Using benchmark videos
 
 ```bash
-# Convert sample mpg to mp4 (requires ffmpeg)
-ffmpeg -i data/benchmark-videos/coffee/coffee_0001.mpg -c:v libx264 -c:a aac storage/uploads/coffee_0001.mp4
+# macOS Homebrew ffmpeg recommended; Anaconda ffmpeg uses VideoToolbox fallback in scripts/eval/batch_segment.py
+ffmpeg -i data/benchmark-videos/coffee/coffee_0001.mpg -c:v h264_videotoolbox -c:a aac storage/uploads/coffee_0001.mp4
 ```
 
 Then upload via web UI or call APIs directly.

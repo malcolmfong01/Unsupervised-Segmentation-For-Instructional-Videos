@@ -1,11 +1,11 @@
 /**
  * Smoke test: validate benchmark segment JSON matches expected schema.
- * Run: npx tsx scripts/validate_benchmark_schema.ts
+ * Run: npx tsx scripts/test/validate_benchmark_schema.ts
  */
 import fs from "fs";
 import path from "path";
 
-const REPO_ROOT = path.resolve(__dirname, "..");
+const REPO_ROOT = path.resolve(__dirname, "../..");
 const BENCHMARK_DIR = path.join(
   REPO_ROOT,
   "reference",

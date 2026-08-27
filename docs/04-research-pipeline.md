@@ -18,10 +18,10 @@ flowchart LR
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/extract_frames.py` | OpenCV: one JPEG per second from a video |
-| `scripts/scene_detect.py` | PySceneDetect content or adaptive scene boundaries; export scene MP4s |
-| `scripts/cluster_frames.py` | ResNet50 features + temporal-weighted KMeans; silhouette sweep k=2..10; t-SNE plot; optional BLIP captions on representative frames |
-| `scripts/caption_image.py` | BLIP image captioning on a single image |
+| `scripts/research/extract_frames.py` | OpenCV: one JPEG per second from a video |
+| `scripts/research/scene_detect.py` | PySceneDetect content or adaptive scene boundaries; export scene MP4s |
+| `scripts/research/cluster_frames.py` | ResNet50 features + temporal-weighted KMeans; silhouette sweep k=2..10; t-SNE plot; optional BLIP captions on representative frames |
+| `scripts/research/caption_image.py` | BLIP image captioning on a single image |
 
 ### Clustering details (`cluster_frames.py`)
 
@@ -38,9 +38,9 @@ flowchart LR
 Run from the project root, for example:
 
 ```bash
-python scripts/extract_frames.py --video path/to/video.mp4 --out frames/
-python scripts/scene_detect.py --video path/to/video.mp4 --out scenes/
-python scripts/cluster_frames.py --frames frames/ --out clusters/
+python scripts/research/extract_frames.py --video path/to/video.mp4 --out frames/
+python scripts/research/scene_detect.py --video path/to/video.mp4 --out scenes/
+python scripts/research/cluster_frames.py --frames frames/ --out clusters/
 ```
 
 ## Production vs research

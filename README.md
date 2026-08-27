@@ -116,12 +116,10 @@ Setup automatically recreates broken venvs (including stale paths from an old fo
 
 ## How to use the website
 
-1. Click **Choose file** and pick a video (MP4 works best).
-2. Click **Upload video** and wait. Transcription can take **several minutes** on a Mac without a GPU.
-3. When you see **Transcription complete**, click:
-   - **Generate segments** — chapter table with speech per step
-   - **Generate summary** — title, keywords, main points, paragraph summary
-4. Results appear below the buttons. JSON is also saved under `storage/uploads/`.
+1. Check the **System Status** panel at the top — it should show transcription and Gemini as ready (polls every 15s; refetches when you focus the browser tab).
+2. Drag & drop a video or click **Upload from computer** (MP4 works best). Wait while it uploads and transcribes — this can take **several minutes** on a Mac without a GPU.
+3. When the video player appears, click **Generate results** to produce segments and a summary in one step (typically 1–2 minutes).
+4. Use the **Segments** and **Summary** tabs below. JSON is also saved under `storage/uploads/`.
 
 ---
 
@@ -173,7 +171,7 @@ Install FFmpeg (see above) and open a **new** terminal.
 
 Free tier has daily/minute limits. Wait a few minutes or try again tomorrow. Use one video at a time for demos.
 
-### Segments button fails but upload worked
+### Generate results fails but upload worked
 
 You need a valid `GEMINI_API_KEY` in `apps/web/.env.local`. Segments/summary use Gemini; upload/transcription only need Whisper.
 
@@ -202,6 +200,67 @@ WHISPER_COMPUTE_TYPE=int8
 
 ---
 
+## Evaluation (Tier A + B)
+
+Automated scripts live under `scripts/`. See [NEXT.md](NEXT.md) for the full roadmap.
+
+**Prerequisites:** `./scripts/run-all.sh` running, `GEMINI_API_KEY` set, `pip install scipy yt-dlp`.
+
+### Tier A — 10 local benchmark videos
+
+```bash
+python3 scripts/eval/batch_segment.py \
+  --manifest data/eval/tier_a/manifest.json \
+  --output-dir results/tier_a/predictions \
+  --archive-timestamps --skip-existing
+
+python3 scripts/eval/evaluate_segments.py \
+  --predictions results/tier_a/predictions \
+  --manifest data/eval/tier_a/manifest.json \
+  --mode count \
+  --output results/tier_a
+```
+
+Temporal check on `making-coffee.mp4`:
+
+```bash
+python3 scripts/eval/evaluate_segments.py \
+  --predictions results/tier_a/predictions/making-coffee_segments.json \
+  --ground-truth-file data/eval/tier_a/making-coffee_gt.json \
+  --mode full \
+  --output results/tier_a/making-coffee
+```
+
+### Tier B — HTM-Align
+
+```bash
+python3 scripts/eval/convert_htm_align_gt.py
+python3 scripts/eval/download_htm_align_videos.py --limit 2   # smoke test
+python3 scripts/eval/batch_segment.py \
+  --video-list data/htm_align/splits/smoke_test.txt \
+  --source-dir data/htm_align/videos \
+  --output-dir results/htm_align/predictions \
+  --archive-timestamps --skip-existing
+
+python3 scripts/eval/evaluate_segments.py \
+  --predictions results/htm_align/predictions \
+  --ground-truth data/htm_align/gt \
+  --video-list data/htm_align/splits/full_80.txt \
+  --mode full \
+  --output results/htm_align
+```
+
+Comparison table template: `results/htm_align/comparison.md`.
+
+### CrossTask (stretch)
+
+```bash
+python3 scripts/eval/convert_crosstask_gt.py
+# Download videos separately, then batch + evaluate with data/crosstask/gt/
+```
+
+---
+
 ## Project layout
 
 ```
@@ -209,10 +268,14 @@ apps/web/                 Next.js UI + API
 services/transcription/   Python: FFmpeg + faster-whisper
 packages/shared/          Shared prompts & JSON helpers
 storage/uploads/          Uploaded videos & outputs (gitignored)
+data/eval/                Tier A manifest + GT
+data/htm_align/           HTM-Align GT + splits
+data/crosstask/           CrossTask GT (stretch)
+results/                  Eval metrics (gitignored outputs)
 docs/                     Full technical documentation
 data/benchmark-videos/    Benchmark videos (mpg files gitignored)
 reference/                Sample outputs, FYP report, screenshots
-scripts/                  setup.sh, run-all.sh, research CLIs
+scripts/                  setup, run-all, eval/, research/, test/ — see scripts/README.md
 ```
 
 More detail: [docs/README.md](docs/README.md)

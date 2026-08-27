@@ -1,0 +1,8 @@
+[
+  { "start": 0, "end": 43, "label": "Introduction" },
+  { "start": 44, "end": 77, "label": "Talk about Expresso" },
+  { "start": 78, "end": 92, "label": "Grinding the coffee" },
+  { "start": 93, "end": 110, "label": "Brewing the actual coffee" },
+  { "start": 111, "end": 184, "label": "Milk in the coffee and serving the coffee" },
+  { "start": 184, "end": 198, "label": "Ending" }
+]

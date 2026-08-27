@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSystemStatus } from "@/hooks/useSystemStatus";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
@@ -15,21 +15,6 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-
-interface StatusPayload {
-  transcription: {
-    ok: boolean;
-    url: string;
-    model: string;
-    error: string | null;
-  };
-  gemini: {
-    ok: boolean;
-    model: string;
-    error: string | null;
-  };
-  ready: boolean;
-}
 
 function StatusRow({
   label,
@@ -92,25 +77,7 @@ interface SystemStatusProps {
 }
 
 export function SystemStatus({ hasVideo = false }: SystemStatusProps) {
-  const [status, setStatus] = useState<StatusPayload | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/status");
-        const json = await res.json();
-        if (json.success) setStatus(json.data);
-      } catch {
-        setStatus(null);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-    const id = setInterval(load, 15000);
-    return () => clearInterval(id);
-  }, []);
+  const { status, loading } = useSystemStatus();
 
   if (loading) {
     return (

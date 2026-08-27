@@ -1,0 +1,32 @@
+# Fill this list after confirming the 30-video HTM-Align subset with your prof.
+# Example (first 30 IDs from full_80):
+---0tKA3iYI
+--1tgx27xrM
+--34IDLn_Zk
+--3t0-oT8Y0
+--8UXbprtJo
+--GkwyUw4DE
+--Gscx86GA0
+--KXjWTy7Yw
+--MFs2LXSUw
+--MPe3OreDg
+--PJxhY3sNw
+--S_s5abVic
+--SjTRJyp4w
+--nFF98UaVQ
+--q1-AUFbgA
+--xCXNVBfkE
+-0HJCJ6WzQQ
+-0SRuOWzudk
+-0SZXgf48R0
+-0XlcSx1lNs
+-0YUT6Avt5k
+-0ZDQJ0vLW8
+-0_Z9PJNVnQ
+-0ajgproIzk
+-0bhys-FPRs
+-0bzIaB230E
+-0eTOyyuAO0
+-0lAgl6HalI
+-0lIPWuuTW8
+-0ln1ww02Hw

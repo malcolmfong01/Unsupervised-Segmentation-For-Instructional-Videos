@@ -50,7 +50,7 @@ WHISPER_COMPUTE_TYPE=int8
 |-----------|-------------|-------|
 | Scene detection | PySceneDetect `content` | Not semantic “steps” |
 | Frame features | ResNet50 or CLIP | CLIP better semantics |
-| Clustering | KMeans + silhouette | `scripts/cluster_frames.py` |
+| Clustering | KMeans + silhouette | `scripts/research/cluster_frames.py` |
 | Captions | BLIP base | BLIP-2 if quality matters |
 
 ---

@@ -1,0 +1,189 @@
+[
+  {
+    "videoId": "changing_tire_0001",
+    "alias": "tire1",
+    "domain": "change-tire",
+    "source": "data/benchmark-videos/change-tire/changing_tire_0001.mpg",
+    "manualStepCount": 11,
+    "manualSteps": [
+      "Find owner's manual",
+      "Find tools and spare tire",
+      "Loosen nut",
+      "Find jacking point",
+      "Remove wheel cover",
+      "Remove wheel",
+      "Which side should tire face",
+      "Tighten nut",
+      "Lower car",
+      "Place stuff back into car",
+      "Closing"
+    ]
+  },
+  {
+    "videoId": "changing_tire_0002",
+    "alias": "tire2",
+    "domain": "change-tire",
+    "source": "data/benchmark-videos/change-tire/changing_tire_0002.mpg",
+    "manualStepCount": 10,
+    "manualSteps": [
+      "Introduction",
+      "Find spare wheel and tools",
+      "Set handbrake and prep car",
+      "Check owner's manual",
+      "Loosen wheel nut",
+      "Jack up car and remove wheel",
+      "Replace with spare wheel",
+      "Tighten wheel nut and lower vehicle",
+      "Reset and keep stuff",
+      "Final tips"
+    ]
+  },
+  {
+    "videoId": "coffee_0003",
+    "alias": "coffee3",
+    "domain": "coffee",
+    "source": "data/benchmark-videos/coffee/coffee_0003.mpg",
+    "manualStepCount": 7,
+    "manualSteps": [
+      "Fill with water",
+      "Fill with coffee",
+      "Level the coffee",
+      "Clean side",
+      "Screw down top",
+      "Brew coffee",
+      "Serve"
+    ]
+  },
+  {
+    "videoId": "coffee_0004",
+    "alias": "coffee4",
+    "domain": "coffee",
+    "source": "data/benchmark-videos/coffee/coffee_0004.mpg",
+    "manualStepCount": 8,
+    "manualSteps": [
+      "Preheat the water",
+      "Fill water till below valve",
+      "Fill coffee",
+      "Pack coffee down",
+      "Brew coffee",
+      "Discussion",
+      "Coffee flow to the top",
+      "Serving"
+    ]
+  },
+  {
+    "videoId": "cpr_0005",
+    "alias": "cpr5",
+    "domain": "cpr",
+    "source": "data/benchmark-videos/cpr/cpr_0005.mpg",
+    "manualStepCount": 6,
+    "manualSteps": [
+      "Check for danger",
+      "Check if conscious",
+      "Open airway",
+      "Look for movement and signs of breathing",
+      "Give chest compressions",
+      "Give rescue breath"
+    ]
+  },
+  {
+    "videoId": "cpr_0006",
+    "alias": "cpr6",
+    "domain": "cpr",
+    "source": "data/benchmark-videos/cpr/cpr_0006.mpg",
+    "manualStepCount": 7,
+    "manualSteps": [
+      "Check scene safe",
+      "Check response",
+      "Call and get AED",
+      "Chest compressions",
+      "Open the airway",
+      "Mouth to mouth",
+      "Adult CPR differences"
+    ]
+  },
+  {
+    "videoId": "jump_car_0007",
+    "alias": "car7",
+    "domain": "jump-car",
+    "source": "data/benchmark-videos/jump-car/jump_car_0007.mpg",
+    "manualStepCount": 10,
+    "manualSteps": [
+      "Put positive end to dead battery",
+      "Put other positive end to live battery",
+      "Connect negative to negative terminal on live battery",
+      "Other negative end to post on dead battery",
+      "Order of cables matter",
+      "Start the car with live battery",
+      "Why start live car first",
+      "Let the situation sit to let current flow",
+      "Start car with dead battery",
+      "Remove the cables in reverse order"
+    ]
+  },
+  {
+    "videoId": "jump_car_0008",
+    "alias": "car8",
+    "domain": "jump-car",
+    "source": "data/benchmark-videos/jump-car/jump_car_0008.mpg",
+    "manualStepCount": 9,
+    "manualSteps": [
+      "Put positive jumper cable on dead",
+      "Put postive cable to good battery",
+      "Negative cable on good battery",
+      "Negative cable for bad battery on ground",
+      "Start car with good battery",
+      "Crank car with good battery",
+      "Start car with bad battery",
+      "Reverse process with jumper cables",
+      "Negative and positive swap"
+    ]
+  },
+  {
+    "videoId": "repot_0009",
+    "alias": "repot9",
+    "domain": "repot",
+    "source": "data/benchmark-videos/repot/repot_0009.mpg",
+    "manualStepCount": 7,
+    "manualSteps": [
+      "Removing Moss",
+      "Reveal Roots",
+      "Place plant in pot",
+      "Fill the pot",
+      "Airflow",
+      "Secret to Orchid",
+      "Watering the plant"
+    ]
+  },
+  {
+    "videoId": "repot_0010",
+    "alias": "repot10",
+    "domain": "repot",
+    "source": "data/benchmark-videos/repot/repot_0010.mpg",
+    "manualStepCount": 6,
+    "manualSteps": [
+      "Loosen Compost",
+      "Fill container",
+      "Remove plant from pot",
+      "Make hole in compost and place plant",
+      "Fill with compost and firm plant",
+      "Place small plants"
+    ]
+  },
+  {
+    "videoId": "making-coffee",
+    "alias": "making-coffee",
+    "domain": "coffee",
+    "source": "data/benchmark-videos/making-coffee.mp4",
+    "manualStepCount": 6,
+    "groundTruthFile": "data/eval/tier_a/making-coffee_gt.json",
+    "manualSteps": [
+      "Introduction",
+      "Talk about Expresso",
+      "Grinding the coffee",
+      "Brewing the actual coffee",
+      "Milk in the coffee and serving the coffee",
+      "Ending"
+    ]
+  }
+]
