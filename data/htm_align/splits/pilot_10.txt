@@ -1,0 +1,11 @@
+# 10-video pilot subset of sample_30_seed42.txt for interim report ablation
+---0tKA3iYI
+--1tgx27xrM
+--3t0-oT8Y0
+--8UXbprtJo
+--SjTRJyp4w
+--nFF98UaVQ
+--q1-AUFbgA
+-0XlcSx1lNs
+-0eTOyyuAO0
+-0lAgl6HalI

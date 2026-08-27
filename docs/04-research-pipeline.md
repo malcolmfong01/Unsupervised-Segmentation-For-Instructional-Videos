@@ -1,5 +1,7 @@
 # Research Pipeline
 
+> **Historical.** This covers the abandoned visual clustering exploration (ResNet50 + KMeans). The current pipeline uses Gemini 2.5 Flash + faster-whisper. See [09-evaluation-pipeline.md](09-evaluation-pipeline.md) for the active evaluation system.
+
 Offline experiments under `scripts/` explore visual and audio unsupervised segmentation. These tools are **not** called by the Next.js app unless you integrate them yourself.
 
 ## Overview

@@ -270,67 +270,60 @@ function fillInterPhraseGaps(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
   return filled;
 }
 
-/** Merge sub-2s fragments into the previous phrase when speech is continuous. */
-function mergeMicroPhrases(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
+interface MergeContext {
+  prev: TranscriptPhrase;
+  curr: TranscriptPhrase;
+  gap: number;
+  combinedDuration: number;
+  prevDuration: number;
+  currDuration: number;
+  prevLastWord: string;
+}
 
+function mergeAdjacent(
+  phrases: TranscriptPhrase[],
+  shouldMerge: (ctx: MergeContext) => boolean
+): TranscriptPhrase[] {
+  if (phrases.length <= 1) return phrases;
   const merged: TranscriptPhrase[] = [];
   for (const phrase of phrases) {
-    const previous = merged[merged.length - 1];
-    const gap = previous ? phrase.start - previous.end : Number.POSITIVE_INFINITY;
-    if (
-      previous &&
-      phraseDuration(phrase) < HTM_MICRO_PHRASE_MAX_SEC &&
-      gap >= 0 &&
-      gap <= HTM_MICRO_GAP_MAX_SEC &&
-      !endsSentence(lastWord(previous.text))
-    ) {
-      merged[merged.length - 1] = {
-        start: previous.start,
-        end: phrase.end,
-        text: `${previous.text} ${phrase.text}`.trim(),
+    const prev = merged[merged.length - 1];
+    if (prev) {
+      const gap = phrase.start - prev.end;
+      const ctx: MergeContext = {
+        prev,
+        curr: phrase,
+        gap,
+        combinedDuration: phrase.end - prev.start,
+        prevDuration: phraseDuration(prev),
+        currDuration: phraseDuration(phrase),
+        prevLastWord: lastWord(prev.text),
       };
-      continue;
+      if (shouldMerge(ctx)) {
+        merged[merged.length - 1] = { start: prev.start, end: phrase.end, text: `${prev.text} ${phrase.text}`.trim() };
+        continue;
+      }
     }
     merged.push({ ...phrase });
   }
   return merged;
 }
 
-/** Merge comma-separated continuations within one spoken clause. */
+function mergeMicroPhrases(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
+  return mergeAdjacent(phrases, ({ currDuration, gap, prevLastWord }) =>
+    currDuration < HTM_MICRO_PHRASE_MAX_SEC &&
+    gap >= 0 && gap <= HTM_MICRO_GAP_MAX_SEC &&
+    !endsSentence(prevLastWord)
+  );
+}
+
 function mergeCommaContinuations(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
-
-  const merged: TranscriptPhrase[] = [];
-  for (const phrase of phrases) {
-    const previous = merged[merged.length - 1];
-    const gap = previous ? phrase.start - previous.end : Number.POSITIVE_INFINITY;
-    const combinedDuration = previous
-      ? phrase.end - previous.start
-      : phraseDuration(phrase);
-
-    if (
-      previous &&
-      endsClause(lastWord(previous.text)) &&
-      !endsSentence(lastWord(previous.text)) &&
-      gap >= 0 &&
-      gap <= HTM_COMMA_MERGE_GAP_MAX_SEC &&
-      combinedDuration <= HTM_COMMA_MERGE_MAX_COMBINED_SEC
-    ) {
-      merged[merged.length - 1] = {
-        start: previous.start,
-        end: phrase.end,
-        text: `${previous.text} ${phrase.text}`.trim(),
-      };
-      continue;
-    }
-    merged.push({ ...phrase });
-  }
-  return merged;
+  return mergeAdjacent(phrases, ({ gap, combinedDuration, prevLastWord }) =>
+    endsClause(prevLastWord) &&
+    !endsSentence(prevLastWord) &&
+    gap >= 0 && gap <= HTM_COMMA_MERGE_GAP_MAX_SEC &&
+    combinedDuration <= HTM_COMMA_MERGE_MAX_COMBINED_SEC
+  );
 }
 
 function refineHtmAlignPhrases(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
@@ -412,35 +405,11 @@ export function mergeToAlignableSentences(
   maxGapSec = HTM_ALIGNABLE_SENTENCE_MAX_GAP_SEC,
   maxDurationSec = HTM_ALIGNABLE_SENTENCE_MAX_DURATION_SEC
 ): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
-
-  const merged: TranscriptPhrase[] = [];
-  for (const phrase of phrases) {
-    const previous = merged[merged.length - 1];
-    const gap = previous ? phrase.start - previous.end : Number.POSITIVE_INFINITY;
-    const combinedDuration = previous
-      ? phrase.end - previous.start
-      : phraseDuration(phrase);
-
-    if (
-      previous &&
-      !endsSentence(lastWord(previous.text)) &&
-      gap >= 0 &&
-      gap <= maxGapSec &&
-      combinedDuration < maxDurationSec
-    ) {
-      merged[merged.length - 1] = {
-        start: previous.start,
-        end: phrase.end,
-        text: `${previous.text} ${phrase.text}`.trim(),
-      };
-      continue;
-    }
-    merged.push({ ...phrase });
-  }
-  return merged;
+  return mergeAdjacent(phrases, ({ gap, combinedDuration, prevLastWord }) =>
+    !endsSentence(prevLastWord) &&
+    gap >= 0 && gap <= maxGapSec &&
+    combinedDuration < maxDurationSec
+  );
 }
 
 /** Merge adjacent short sentences toward HTM-Align GT median duration (~7s). */
@@ -450,67 +419,23 @@ export function coalesceShortAlignableSentences(
   maxGapSec = HTM_ALIGNABLE_COALESCE_GAP_SEC,
   maxDurationSec = HTM_ALIGNABLE_SENTENCE_MAX_DURATION_SEC
 ): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
-
-  const merged: TranscriptPhrase[] = [];
-  for (const phrase of phrases) {
-    const previous = merged[merged.length - 1];
-    const gap = previous ? phrase.start - previous.end : Number.POSITIVE_INFINITY;
-    const previousDuration = previous ? phraseDuration(previous) : 0;
-    const combinedDuration = previous
-      ? phrase.end - previous.start
-      : phraseDuration(phrase);
-
-    if (
-      previous &&
-      previousDuration < targetDurationSec &&
-      phraseDuration(phrase) < targetDurationSec &&
-      gap >= 0 &&
-      gap <= maxGapSec &&
-      combinedDuration < maxDurationSec
-    ) {
-      merged[merged.length - 1] = {
-        start: previous.start,
-        end: phrase.end,
-        text: `${previous.text} ${phrase.text}`.trim(),
-      };
-      continue;
-    }
-    merged.push({ ...phrase });
-  }
-  return merged;
+  return mergeAdjacent(phrases, ({ gap, combinedDuration, prevDuration, currDuration }) =>
+    prevDuration < targetDurationSec &&
+    currDuration < targetDurationSec &&
+    gap >= 0 && gap <= maxGapSec &&
+    combinedDuration < maxDurationSec
+  );
 }
 
 function consolidateShortPhrases(
   phrases: TranscriptPhrase[],
   config: PhraseGroupingConfig
 ): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
-
-  const merged: TranscriptPhrase[] = [];
-  for (const phrase of phrases) {
-    const duration = phrase.end - phrase.start;
-    const previous = merged[merged.length - 1];
-    if (
-      previous &&
-      duration < config.minPhraseDurationSec &&
-      phrase.end - previous.start < config.shortPhraseMergeWindowSec &&
-      !endsSentence(lastWord(previous.text))
-    ) {
-      merged[merged.length - 1] = {
-        start: previous.start,
-        end: phrase.end,
-        text: `${previous.text} ${phrase.text}`.trim(),
-      };
-      continue;
-    }
-    merged.push({ ...phrase });
-  }
-  return merged;
+  return mergeAdjacent(phrases, ({ currDuration, combinedDuration, prevLastWord }) =>
+    currDuration < config.minPhraseDurationSec &&
+    combinedDuration < config.shortPhraseMergeWindowSec &&
+    !endsSentence(prevLastWord)
+  );
 }
 
 /** Phrase lines for the HTM-Align fallback prompt transcript hint. */

@@ -2,7 +2,9 @@
 
 This document captures the planned evaluation work: where the project stands, what to build next, and how to compare against published baselines without re-implementing them.
 
-**Status (27 Aug 2026):** Eval is **HTM-Align only**. Default split: `data/htm_align/splits/sample_30_seed42.txt`. Latest n=30 scores (mixed 5 Gemini + 25 heuristic): R@1 **0.821**, mIoU **0.457**, IoU@0.5 **0.414**. Paper numbers: [results/htm_align/comparison.md](results/htm_align/comparison.md). Supervisor email draft: [docs/supervisor-checkin.md](docs/supervisor-checkin.md). Gemini grouping still **5/30** — resume with `data/htm_align/splits/gemini_retry.txt` after quota/billing.
+**Status (28 Aug 2026):** Eval is **HTM-Align only**. Default split: `data/htm_align/splits/sample_30_seed42.txt`. Latest n=30 scores (mixed 5 Gemini + 25 heuristic): R@1 **0.821**, mIoU **0.457**, IoU@0.5 **0.414**. Paper numbers: [results/htm_align/comparison.md](results/htm_align/comparison.md). Supervisor email draft: [docs/supervisor-checkin.md](docs/supervisor-checkin.md).
+
+**Ablation pipeline ready (28 Aug 2026).** 5-mode ablation implemented: `vision-only` (A), `vision-text` (B), `heuristic` (C), `gemini-grouped` (D), `full-refined` (E). Batch script supports `--mode` flag. Pilot split: `data/htm_align/splits/pilot_10.txt`. Next step: run all 5 modes on pilot, generate ablation table with `evaluate_segments.py --ablation`. Using paid Gemini API key ($15 budget cap). See [docs/09-evaluation-pipeline.md](docs/09-evaluation-pipeline.md).
 
 ---
 

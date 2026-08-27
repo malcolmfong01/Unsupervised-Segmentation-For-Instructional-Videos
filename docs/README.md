@@ -35,6 +35,32 @@ Open http://localhost:3000. See [README.md](../README.md) for troubleshooting an
 | [06-api-and-json-contracts.md](06-api-and-json-contracts.md) | API routes, JSON schemas, prompts, env vars |
 | [07-model-recommendations.md](07-model-recommendations.md) | Model choices per pipeline stage |
 | [08-codebase-map.md](08-codebase-map.md) | Source file layout |
+| [09-evaluation-pipeline.md](09-evaluation-pipeline.md) | HTM-Align eval: metrics, modes, scripts |
+
+## Evaluation pipeline
+
+Run ablation experiments against HTM-Align ground truth:
+
+```bash
+# Segment 10 pilot videos in vision-only mode (Row A)
+python scripts/eval/batch_segment.py --mode vision-only --video-list data/htm_align/splits/pilot_10.txt
+
+# Segment with heuristic grouping (Row C)
+python scripts/eval/batch_segment.py --mode heuristic --video-list data/htm_align/splits/pilot_10.txt
+
+# Segment with Gemini grouping (Row D, default)
+python scripts/eval/batch_segment.py --mode gemini-grouped --video-list data/htm_align/splits/pilot_10.txt
+
+# Evaluate a single mode
+python scripts/eval/evaluate_segments.py --predictions results/htm_align/predictions_vision_only
+
+# Generate ablation comparison table across all modes
+python scripts/eval/evaluate_segments.py --ablation
+```
+
+Available modes: `vision-only`, `vision-text`, `heuristic`, `gemini-grouped`, `full-refined`.
+
+Results go to `results/htm_align/<mode_dir>/`. See [09-evaluation-pipeline.md](09-evaluation-pipeline.md) for metric definitions and full usage.
 
 ## Repository layout
 

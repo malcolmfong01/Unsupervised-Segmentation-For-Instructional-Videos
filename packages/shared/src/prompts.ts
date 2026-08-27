@@ -274,6 +274,79 @@ ${phraseLines}
 Return ONLY valid JSON: { "groups": [[0,1],[2],...] }`;
 }
 
+export function htmAlignVisionOnlyPrompt(videoName: string): string {
+  return `You are segmenting the instructional video "${videoName}" into procedural steps using ONLY visual information.
+
+## Task
+Watch the video carefully and identify distinct instructional steps based on what you SEE happening — actions, tool changes, object changes, scene transitions. You have NO transcript or audio information.
+
+## Rules
+- Each segment should be one meaningful instructional step (~5–30 seconds typical).
+- Identify step boundaries from visible action changes: new tool picked up, new object of focus, new body motion, scene cut.
+- Use "M:SS-M:SS" format for timestamps (e.g. "0:12-0:45").
+- Segments may have gaps between them (not every moment needs to be a step).
+- No overlap between segments.
+- Title: short imperative phrase describing the visible action (under 8 words).
+- Description: one sentence describing what is visually happening.
+
+## Output
+Return ONLY valid JSON: { "segments": [{"Title": "...", "Timestamps": "M:SS-M:SS", "Description": "..."}, ...] }`;
+}
+
+export function htmAlignVisionTextPrompt(
+  videoName: string,
+  transcriptText: string
+): string {
+  return `You are segmenting the instructional video "${videoName}" into procedural steps using video and transcript text (but NO timing information).
+
+## Task
+Watch the video and use the transcript below to identify distinct instructional steps. You must determine WHEN each step occurs by matching the spoken content to what you see in the video.
+
+## Transcript (words only — no timestamps available)
+${transcriptText}
+
+## Rules
+- Each segment should be one meaningful instructional step (~5–30 seconds typical).
+- Determine timestamps by watching when visible actions match the spoken content.
+- Use "M:SS-M:SS" format for timestamps (e.g. "0:12-0:45").
+- Segments may have gaps between them.
+- No overlap between segments.
+- Title: short imperative phrase describing the step (under 8 words).
+- Description: one sentence summarizing spoken content + visible action.
+
+## Output
+Return ONLY valid JSON: { "segments": [{"Title": "...", "Timestamps": "M:SS-M:SS", "Description": "..."}, ...] }`;
+}
+
+export function htmAlignBoundaryRefinementPrompt(
+  videoName: string,
+  segments: Array<{ Title: string; Timestamps: string; Description?: string }>
+): string {
+  const segmentLines = segments
+    .map((seg, i) => `${i + 1}. [${seg.Timestamps}] "${seg.Title}"`)
+    .join("\n");
+
+  return `You are refining segment boundary timestamps for the instructional video "${videoName}".
+
+## Task
+Watch the video and compare each segment's current timestamps to where the physical action ACTUALLY begins and ends visually. Adjust start and end times to better align with visible action transitions.
+
+## Current Segments (${segments.length} total)
+${segmentLines}
+
+## Rules
+- Adjust each segment's start/end by up to ±3 seconds to match where the action visually begins/ends.
+- Do NOT add, remove, or reorder segments. Return exactly ${segments.length} segments.
+- Keep the same Titles — only change Timestamps.
+- Use "M:SS-M:SS" format.
+- A segment should START when the action becomes visible (hand reaches for tool, body moves to position).
+- A segment should END when the action visually completes (tool is put down, object is in final position).
+
+## Output
+Return ONLY valid JSON: { "segments": [{"Title": "...", "Timestamps": "M:SS-M:SS"}, ...] }
+Return exactly ${segments.length} objects in the same order.`;
+}
+
 export function summaryPrompt(videoName: string): string {
   return `Create a comprehensive summary of the video "${videoName}".
 
