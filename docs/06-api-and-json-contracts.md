@@ -134,18 +134,25 @@ One word per line:
 
 Regex: `\[(\d+\.\d+)s\s*->\s*(\d+\.\d+)s\]\s*(.+)`
 
-## Gemini prompts (parity with original)
+## Gemini prompts
+
+Defined in [`packages/shared/src/prompts.ts`](../packages/shared/src/prompts.ts). Segmentation uses `segmentationPrompt(videoName, granularity)`.
 
 ### Segmentation
 
-```
-Given this instructional video titled '{video_name}',
-segment it into logical instructional steps. For each segment, provide:
-1. **Title**
-2. **Timestamps**
-3. **Description**
-Output the result in a structured JSON format.
-```
+**Env:** `SEGMENT_GRANULARITY=balanced` (default) or `fine` (see `apps/web/.env.local.example`).
+
+**Structure:**
+
+1. Role — procedural / how-to decomposition for follow-along navigation.
+2. **Always split (non-negotiable)** — never merge intro with tool location; loosen-on-ground with jacking; jacking with wheel removal; install with wrap-up tips; etc.
+3. **Granularity** — `balanced`: one primary action per segment, ~30–45s max; `fine`: one physical action per segment, ~3–5 segments per minute.
+4. Boundary heuristics — new tool, object focus change, narrator step transitions, safety checks, shot changes.
+5. Timestamp rules — contiguous ranges from `0:00` to video end.
+6. Few-shot example — tire-change clip with intro / locate tools / loosen on ground / jack as **separate** segments.
+7. Self-check before JSON output.
+
+**Output:** JSON object `{ "segments": [ { "Title", "Timestamps", "Description" }, ... ] }` (enforced by `SEGMENT_RESPONSE_JSON_SCHEMA` in `packages/shared/src/schemas.ts`).
 
 ### Summary
 
@@ -172,7 +179,7 @@ Output the result in a structured JSON format.
 }
 ```
 
-(`temperature` configurable via `GEMINI_TEMPERATURE`; original FYP used `1`.)
+(`temperature` configurable via `GEMINI_TEMPERATURE`; default in app is lower for steadier JSON.)
 
 ## Transcription merge algorithm
 
@@ -182,4 +189,4 @@ For each segment with `Timestamps` = `"start-end"`:
 2. Include word if `start <= word.start <= end`.
 3. Join words with spaces into `Transcription`.
 
-Same logic as `matchwords.py` / `video_processor.py`.
+Implemented in `packages/shared/src/transcription.ts`.

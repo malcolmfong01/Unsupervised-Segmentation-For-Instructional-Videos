@@ -12,10 +12,11 @@ import {
   summaryPrompt,
   type Segment,
   type Summary,
-} from "@fyp/shared";
+} from "@unsupervised-segmentation/shared";
 import {
   getGeminiGenerationConfig,
   getGeminiModel,
+  getSegmentGranularity,
   getUploadDir,
 } from "./config";
 
@@ -109,7 +110,7 @@ export async function generateSegments(
       model,
       fileUri,
       uploaded.mimeType ?? "video/mp4",
-      segmentationPrompt(videoName),
+      segmentationPrompt(videoName, getSegmentGranularity()),
       SEGMENT_RESPONSE_JSON_SCHEMA
     );
   } catch {
@@ -118,7 +119,7 @@ export async function generateSegments(
       model,
       fileUri,
       uploaded.mimeType ?? "video/mp4",
-      segmentationPrompt(videoName)
+      segmentationPrompt(videoName, getSegmentGranularity())
     );
   }
 

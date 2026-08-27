@@ -1,4 +1,7 @@
+import type { SegmentGranularity } from "@unsupervised-segmentation/shared";
 import path from "path";
+
+export type { SegmentGranularity };
 
 const REPO_ROOT = path.resolve(process.cwd(), "../..");
 
@@ -43,6 +46,12 @@ export function getGeminiModel(): string {
 export function getGeminiTemperature(): number {
   const value = parseFloat(process.env.GEMINI_TEMPERATURE ?? "0.4");
   return Number.isFinite(value) ? value : 0.4;
+}
+
+/** How aggressively to split instructional steps (see packages/shared prompts). */
+export function getSegmentGranularity(): SegmentGranularity {
+  const value = process.env.SEGMENT_GRANULARITY?.trim().toLowerCase();
+  return value === "fine" ? "fine" : "balanced";
 }
 
 export function getGeminiGenerationConfig() {

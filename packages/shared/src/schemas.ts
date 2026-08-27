@@ -297,15 +297,26 @@ export const SEGMENT_RESPONSE_JSON_SCHEMA = {
   properties: {
     segments: {
       type: "array",
+      description:
+        "Ordered instructional steps; one primary action per segment; contiguous timestamps from 0:00 to video end; never merge intro with tool location or loosen-on-ground with jacking/removal.",
       items: {
         type: "object",
         properties: {
-          Title: { type: "string" },
+          Title: {
+            type: "string",
+            description:
+              "Short imperative step title (e.g. Locate spare and jack).",
+          },
           Timestamps: {
             type: "string",
-            description: "Format M:SS-M:SS or MM:SS-MM:SS, e.g. 0:00-1:30",
+            description:
+              "Contiguous range M:SS-M:SS or MM:SS-MM:SS; no overlap with other segments.",
           },
-          Description: { type: "string" },
+          Description: {
+            type: "string",
+            description:
+              "What is seen and the single primary action in this step only.",
+          },
         },
         required: ["Title", "Timestamps", "Description"],
       },

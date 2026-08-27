@@ -5,10 +5,16 @@ __pycache__/
 .venv/
 venv/
 
-# Environment
+# Environment / secrets (never commit real API keys)
 .env
 .env.local
 .env.*.local
+apps/web/.env.local
+apps/web/.env.development.local
+apps/web/.env.production.local
+services/transcription/.env
+*.pem
+*.key
 
 # Runtime uploads
 storage/uploads/*
