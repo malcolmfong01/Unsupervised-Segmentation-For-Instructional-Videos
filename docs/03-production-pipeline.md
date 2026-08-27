@@ -1,86 +1,68 @@
 # Production Pipeline
 
-This documents the **original Flask production flow** and its **reimplementation equivalent**.
+End-to-end flow: **upload → transcribe → segments or summary**.
 
-## Step-by-step (original)
+## 1. Upload (`POST /api/upload`)
 
-### 1. Upload (`app.py`)
-
-- Route: `POST /`
 - Allowed extensions: `mp4`, `webm`, `ogg`, `mpg`, `mpeg`
-- Max size: 100 MB (`MAX_CONTENT_LENGTH`)
-- File saved to `static/uploads/{secure_filename}`
-- If `.mpg`: convert to H.264/AAC `.mp4` via `ffmpeg-python` (`libx264`, `aac`)
-- Session keys set: `video_filename`, `video_filepath`, `transcription_status`
+- Max size: 100 MB
+- File saved under `storage/uploads/` with a sanitized filename
+- If `.mpg` / `.mpeg`: transcode to H.264/AAC `.mp4` (VideoToolbox, OpenH264, or libx264 depending on FFmpeg build)
+- Calls the transcription service synchronously before returning
+- Response: `{ videoId, videoUrl, mimeType, transcriptionStatus: "completed" }`
 
-### 2. Transcription (`video_transcriber.py`)
+## 2. Transcription (`services/transcription`)
 
-Runs **synchronously** during upload (blocks until complete).
+Triggered by the upload route via `POST http://localhost:8001/transcribe`.
 
-1. `extract_audio(video)` — ffmpeg writes `{basename}.wav` next to video
-2. `WhisperModel("medium").transcribe(wav, word_timestamps=True)`
-3. Write `word_timestamps.txt` in same directory as video:
+1. FFmpeg extracts `{basename}.wav` next to the video
+2. `faster-whisper` transcribes with word-level timestamps (default: `distil-large-v3`)
+3. Writes `word_timestamps.txt`:
 
 ```
 [1.23s -> 1.45s] hello
 [1.45s -> 1.80s] world
 ```
 
-4. Return path to `word_timestamps.txt`
-5. Session: `transcription_status = 'completed'`, `transcription_file`
+## 3. Segments (`POST /api/segments`)
 
-### 3. User triggers processing (`POST /process_video`)
+Body: `{ "videoId": "..." }`
 
-Form field: `action=segments` or `action=summary`
+1. Resolve video path and `word_timestamps.txt` under `storage/uploads/`
+2. Upload video to Gemini Files API; poll until active
+3. Model: `GEMINI_MODEL` (default `gemini-2.5-flash`)
+4. Segmentation prompt → JSON array of steps (Title, Timestamps, Description)
+5. Parse response; merge Whisper words into each segment’s `Transcription` field
+6. Save `{videoId}_segments.json` and return segments to the client
 
-Requires session transcription completed.
+## 4. Summary (`POST /api/summary`)
 
-### 4a. Segments (`video_processor.generate_segments`)
+Body: `{ "videoId": "..." }`
 
-1. Upload video to Gemini Files API; poll until `state == ACTIVE`
-2. Model: `gemini-2.0-flash`
-3. Prompt: segment instructional video into steps with Title, Timestamps, Description; JSON output
-4. Config: `temperature=1`, `top_p=0.95`, `top_k=40`, `max_output_tokens=8192`, `response_mime_type=application/json`
-5. Stream response, parse JSON array
-6. For each segment: parse `Timestamps` as `MM:SS-MM:SS`, collect Whisper words where `start <= word.start <= end`
-7. Add `Transcription` field (space-joined words)
-8. Save `static/uploads/{video_name}_segments.json`
+Same Gemini upload flow with the summary prompt (Title, Duration, MainPoints, Summary, Keywords). Saves `{videoId}_summary.json`. No Whisper merge.
 
-### 4b. Summary (`video_processor.generate_summary`)
+## 5. UI
 
-Same upload/poll flow. Prompt requests: Title, Duration, MainPoints, Summary, Keywords. Saves `{video_name}_summary.json`. No Whisper merge.
-
-### 5. UI rendering (`static/js/script.js`)
-
-- **Segments:** HTML table with columns Title, Timestamps, Description, Transcription
-- **Summary:** Title, Duration, Keywords list, MainPoints ordered list, Summary paragraph
-
-## Reimplementation mapping
-
-| Step | Original | New |
-|------|----------|-----|
-| Upload | `POST /` | `POST /api/upload` |
-| Transcribe | In Flask process | `POST http://localhost:8001/transcribe` |
-| Segments | `POST /process_video` | `POST /api/segments` body `{ videoId }` |
-| Summary | `POST /process_video` | `POST /api/summary` body `{ videoId }` |
-| Storage | `static/uploads/` | `storage/uploads/` |
+- **Upload:** `UploadForm` → shows video player when complete
+- **Segments:** `VideoProcessor` → table via `SegmentTable`
+- **Summary:** `SummaryCard` with title, duration, keywords, main points, paragraph
 
 ## FFmpeg operations
 
-| Operation | Command pattern | When |
-|-----------|-----------------|------|
-| Audio extract | video → WAV | Transcription |
-| MPG transcode | mpg → mp4 H.264/AAC | Upload if extension is `.mpg` |
+| Operation | When |
+|-----------|------|
+| Audio extract (video → WAV) | Transcription |
+| MPG transcode (mpg → mp4) | Upload when extension is `.mpg` / `.mpeg` |
 
-## Error handling (original)
+## Error handling
 
-- Missing file on upload: redirect to same page
-- Transcription not complete: JSON `{ success: false, message: '...' }`
-- Invalid action: JSON error
-- Gemini JSON parse failure: `ValueError` propagated to client
+- Missing file on upload: `400` with message
+- Transcription service down: upload fails with connection error
+- Missing `GEMINI_API_KEY`: segments/summary return `500` with clear message
+- Invalid Gemini JSON: parse error; raw response may be saved as `{videoId}_segments_raw.txt`
 
-## Performance characteristics
+## Performance
 
 - Transcription time scales with video duration (CPU/GPU bound).
-- Gemini upload + generation adds network latency; large videos wait on File API activation.
-- Entire upload request blocked until Whisper finishes (no background job).
+- Gemini upload and generation add network latency; large files wait on File API activation.
+- Upload request blocks until Whisper finishes (no background queue).

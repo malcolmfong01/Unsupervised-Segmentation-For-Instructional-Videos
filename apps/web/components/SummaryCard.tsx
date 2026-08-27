@@ -1,4 +1,4 @@
-import type { Summary } from "@fyp/shared";
+import type { Summary } from "@unsupervised-segmentation/shared";
 
 interface SummaryCardProps {
   summary: Summary;

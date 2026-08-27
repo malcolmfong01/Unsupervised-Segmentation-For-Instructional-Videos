@@ -1,6 +1,8 @@
-# Instructional Video Action Segmentation
+# Unsupervised Segmentation For Instructional Videos
 
-Automatically split instructional videos (coffee, CPR, tire change, etc.) into **chapters** with titles, timestamps, descriptions, and aligned speech — reimplementation of Alan Wong's FYP using **Next.js** + **Gemini** + **Whisper**.
+Automatically split instructional videos (coffee, CPR, tire change, etc.) into **chapters** with titles, timestamps, descriptions, and aligned speech using **Next.js** + **Gemini** + **Whisper**.
+
+**Repository:** [Unsupervised-Segmentation-For-Instructional-Videos](https://github.com/malcolmfong01/Unsupervised-Segmentation-For-Instructional-Videos)
 
 **Default models (free):** `gemini-2.5-flash` + `distil-large-v3` (Whisper)
 
@@ -29,115 +31,86 @@ Download from https://www.gyan.dev/ffmpeg/builds/ and add the `bin` folder to yo
 
 ---
 
-## Setup (copy-paste)
+## Quick start (recommended)
 
-Open a terminal and run these commands **one block at a time**.
-
-### 1. Go to the project folder
+From the project root:
 
 ```bash
-cd "/Users/mal/Documents/ntu/current/fyp/reimplementation of alans work"
+./scripts/setup.sh
 ```
 
-*(Change the path if your folder is somewhere else.)*
+Edit `apps/web/.env.local` and set your `GEMINI_API_KEY` ([get one free](https://aistudio.google.com/apikey)).
 
-### 2. Create your API key file
+Start both services in **one terminal**:
 
 ```bash
-cp apps/web/.env.local.example apps/web/.env.local
+./scripts/run-all.sh
 ```
 
-Open `apps/web/.env.local` in any editor and replace `your_key_here` with your real key:
-
-```
-GEMINI_API_KEY=AIza...your_actual_key...
-```
-
-Save the file.
-
-### 3. Install the Python transcription service
+Or with npm:
 
 ```bash
-cd services/transcription
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+npm run setup   # first time only
+npm run start   # transcription :8001 + web :3000
 ```
 
-**Windows** (use this instead of `source`):
+Open **http://localhost:3000**. The status panel should turn **green** when transcription and Gemini are ready.
 
-```cmd
-cd services\transcription
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-The first time you transcribe a video, Whisper will **download the model** (~800MB for `distil-large-v3`). This is normal.
-
-### 4. Install the web app
-
-```bash
-cd "/Users/mal/Documents/ntu/current/fyp/reimplementation of alans work/apps/web"
-npm install
-```
+The first transcription downloads the Whisper model (~800MB for `distil-large-v3`, one-time).
 
 ---
 
-## Run the app (two terminals)
+## Manual setup (two terminals)
 
-You need **two terminal windows** open at the same time.
+Use this if you prefer separate terminals or only need one service.
 
-### Terminal 1 — Transcription service (leave running)
-
-```bash
-cd "/Users/mal/Documents/ntu/current/fyp/reimplementation of alans work/services/transcription"
-source .venv/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8001
-```
-
-**Windows:**
-
-```cmd
-cd services\transcription
-.venv\Scripts\activate
-uvicorn main:app --host 0.0.0.0 --port 8001
-```
-
-You should see: `Uvicorn running on http://0.0.0.0:8001`
-
-Test it (optional, new terminal):
+### 1. Clone and enter the project
 
 ```bash
-curl http://localhost:8001/health
+git clone https://github.com/malcolmfong01/Unsupervised-Segmentation-For-Instructional-Videos.git
+cd Unsupervised-Segmentation-For-Instructional-Videos
 ```
 
-Expected: `{"status":"ok","whisper_model":"distil-large-v3",...}`
-
-### Terminal 2 — Web app (leave running)
+### 2. Install dependencies
 
 ```bash
-cd "/Users/mal/Documents/ntu/current/fyp/reimplementation of alans work/apps/web"
-npm run dev
+./scripts/setup.sh
+cp apps/web/.env.local.example apps/web/.env.local
+# Edit apps/web/.env.local — set GEMINI_API_KEY
 ```
 
-Open in your browser:
-
-**http://localhost:3000**
-
-You should see a **System status** panel at the top:
-
-- **Green** — transcription service + Gemini API key are both ready → full app works
-- **Yellow** — something is missing (usually `GEMINI_API_KEY` in `.env.local`)
-
-Refresh the page after fixing `.env.local` or starting the transcription service.
-
-**One-command start (after setup):**
+### 3. Terminal 1 — Transcription
 
 ```bash
-./scripts/setup.sh    # first time only
-./scripts/run-all.sh  # starts both services
+./scripts/start-transcription.sh
 ```
+
+Equivalent: `npm run dev:transcription`
+
+Health check: `curl http://localhost:8001/health`
+
+### 4. Terminal 2 — Web app
+
+```bash
+cd apps/web && npm run dev
+```
+
+Open **http://localhost:3000**
+
+**Windows:** Run `./scripts/setup.sh` in Git Bash or WSL. For transcription, use `services\transcription\.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8001` from `services\transcription` after setup.
+
+---
+
+## Fix a broken Python venv
+
+If you moved or renamed the project folder and see `No such file or directory` for `.venv`:
+
+```bash
+rm -rf services/transcription/.venv
+./scripts/setup.sh
+```
+
+Setup automatically recreates broken venvs (including stale paths from an old folder name).
 
 ---
 
@@ -154,9 +127,19 @@ Refresh the page after fixing `.env.local` or starting the transcription service
 
 ## Troubleshooting
 
+### `No huggingface_hub attribute utils`
+
+Your Python env has `huggingface-hub` 1.x with an older `faster-whisper`. Reinstall transcription deps:
+
+```bash
+./scripts/setup.sh
+```
+
+Or: `cd services/transcription && .venv/bin/pip install -r requirements.txt` then restart transcription.
+
 ### "Transcription service is not running"
 
-Terminal 1 is not running, or you forgot `source .venv/bin/activate`. Start Terminal 1 again.
+Start it: `./scripts/start-transcription.sh` or `npm run dev:transcription`
 
 ### "GEMINI_API_KEY is not set"
 
@@ -164,27 +147,23 @@ You did not create `apps/web/.env.local` or the key is empty. Fix the file and *
 
 ### `Operation not permitted` on `~/.cache/huggingface`
 
-The transcription service now downloads Whisper models to **`storage/huggingface/`** inside the project (not your home folder). **Restart** the transcription server after pulling this fix:
+The transcription service downloads Whisper models to **`storage/huggingface/`** inside the project (not your home folder). Restart transcription after changing this:
 
 ```bash
-cd services/transcription
-source .venv/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8001
+./scripts/start-transcription.sh
 ```
 
 First upload will download ~800MB (one-time). Optional: `export WHISPER_MODEL=medium` for a smaller download.
 
 ### Upload is very slow / runs out of memory
 
-Edit `services/transcription/.env` (create it if needed) or set env vars before uvicorn:
+Edit `services/transcription/.env` (create it if needed) or set env vars, then restart:
 
 ```bash
 export WHISPER_MODEL=medium
 export WHISPER_COMPUTE_TYPE=int8
-uvicorn main:app --host 0.0.0.0 --port 8001
+./scripts/start-transcription.sh
 ```
-
-Then restart Terminal 1.
 
 ### "ffmpeg: command not found"
 
@@ -233,7 +212,7 @@ storage/uploads/          Uploaded videos & outputs (gitignored)
 docs/                     Full technical documentation
 data/benchmark-videos/    Benchmark videos (mpg files gitignored)
 reference/                Sample outputs, FYP report, screenshots
-legacy/                   Original Flask codebase (gitignored, local only)
+scripts/                  setup.sh, run-all.sh, research CLIs
 ```
 
 More detail: [docs/README.md](docs/README.md)
@@ -248,25 +227,36 @@ npm run build
 npm run start
 ```
 
-Still run the transcription service on port 8001 separately.
+Still run `./scripts/start-transcription.sh` on port 8001 separately.
 
 ---
 
-## Replacing Alan's original work
+## Link to GitHub
 
-This repo is a full replacement for the Flask app in `legacy/`:
+Use this checklist when publishing or connecting a remote.
 
-| Alan's stack | Your stack |
-|--------------|------------|
-| Flask + Jinja | Next.js 15 |
-| In-process Whisper | `services/transcription` (FastAPI) |
-| `video_processor.py` | `apps/web/lib/gemini.ts` |
-| `static/uploads/` | `storage/uploads/` |
+1. On GitHub, create a new repository named **`Unsupervised-Segmentation-For-Instructional-Videos`** (empty: no README, no `.gitignore`, no license — this repo already has them).
+2. Replace `malcolmfong01` in `package.json` and in this README with your GitHub username.
+3. From the project root (after commits are ready):
 
-When everything works, you can delete `legacy/` if you no longer need the reference.
+```bash
+git remote add origin https://github.com/malcolmfong01/Unsupervised-Segmentation-For-Instructional-Videos.git
+git branch -M main
+git push -u origin main
+```
 
----
+**SSH instead of HTTPS:**
+
+```bash
+git remote add origin git@github.com:malcolmfong01/Unsupervised-Segmentation-For-Instructional-Videos.git
+git push -u origin main
+```
+
+**Before the first push**
+
+- Copy benchmark `.mpg` files into `data/benchmark-videos/` on each machine (they are gitignored).
+- Never commit `apps/web/.env.local` or real API keys.
 
 ## License
 
-MIT (original FYP by Alan Wong)
+MIT — see [LICENSE](LICENSE).

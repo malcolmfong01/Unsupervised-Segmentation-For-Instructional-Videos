@@ -1,4 +1,4 @@
-import type { Segment } from "@fyp/shared";
+import type { Segment } from "@unsupervised-segmentation/shared";
 
 interface SegmentTableProps {
   segments: Segment[];

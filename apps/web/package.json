@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "unsupervised-segmentation-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@fyp/shared": "file:../../packages/shared",
+    "@unsupervised-segmentation/shared": "file:../../packages/shared",
     "@google/genai": "^2.7.0",
     "next": "16.2.6",
     "react": "19.2.4",

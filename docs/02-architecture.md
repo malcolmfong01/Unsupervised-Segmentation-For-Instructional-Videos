@@ -1,8 +1,8 @@
 # Architecture
 
-## Two parallel pipelines
+## Pipelines
 
-The original FYP contains **production** and **research** paths. Only production was connected to the web application.
+The repository has two paths: the **production web app** (upload → transcribe → Gemini) and optional **offline research** CLIs under `scripts/`.
 
 ```mermaid
 flowchart TB
@@ -12,8 +12,8 @@ flowchart TB
     G --> UI[Browser UI]
   end
 
-  subgraph research [Research - legacy dev-space offline]
-    V[Video file] --> F[1 FPS frames]
+  subgraph research [Research - offline CLIs]
+    V[Video file] --> F[1 FPS extraction]
     F --> R[ResNet50 features]
     R --> K[KMeans clustering]
     V --> P[PySceneDetect]
@@ -21,33 +21,7 @@ flowchart TB
   end
 ```
 
-## Original production architecture (Flask)
-
-```mermaid
-sequenceDiagram
-  participant Browser
-  participant Flask as app.py
-  participant Whisper as video_transcriber
-  participant Gemini as video_processor
-
-  Browser->>Flask: POST / upload video
-  Flask->>Flask: Save static/uploads/
-  Flask->>Whisper: transcribe_video()
-  Whisper->>Whisper: ffmpeg to WAV
-  Whisper->>Whisper: faster-whisper medium
-  Whisper-->>Flask: word_timestamps.txt
-  Flask-->>Browser: HTML + video player
-
-  Browser->>Flask: POST /process_video action=segments
-  Flask->>Gemini: generate_segments()
-  Gemini->>Gemini: Upload to Files API
-  Gemini->>Gemini: gemini-2.0-flash stream JSON
-  Gemini->>Gemini: Merge Whisper words
-  Gemini-->>Flask: *_segments.json
-  Flask-->>Browser: JSON response
-```
-
-## New architecture (reimplementation)
+## System diagram
 
 ```mermaid
 flowchart TB
@@ -88,19 +62,15 @@ flowchart TB
 
 ## Session / state model
 
-**Original:** Flask server-side session cookie (`video_filepath`, `transcription_file`, `json_path`).
-
-**New:** Stateless API with `videoId` (filename stem or UUID) returned from upload; client passes `videoId` to segment/summary endpoints. Server resolves paths under `storage/uploads/`.
+Stateless API: upload returns a `videoId` (filename stem). The client passes `videoId` to segment/summary endpoints. The server resolves paths under `storage/uploads/`.
 
 ## Dependencies between services
 
-- Next.js **requires** transcription service for upload flow.
-- Next.js **requires** `GEMINI_API_KEY` for segments/summary.
-- Transcription service **requires** FFmpeg on PATH and Python with `faster-whisper`.
+- Next.js **requires** the transcription service for the upload flow.
+- Next.js **requires** `GEMINI_API_KEY` for segments and summary.
+- The transcription service **requires** FFmpeg on `PATH` and Python with `faster-whisper`.
 
-## Known architectural gaps (original)
+## Known limitations
 
-- `moviepy` imported in `app.py` but never used.
-- `script.js` references `/process/${actionType}` routes that do not exist.
-- Research visual pipeline never feeds into Gemini or Whisper.
-- No job queue; long videos block HTTP request until transcription completes.
+- Research visual pipelines (`scripts/`) are not wired into the web app.
+- No job queue; long videos block the upload HTTP request until transcription completes.

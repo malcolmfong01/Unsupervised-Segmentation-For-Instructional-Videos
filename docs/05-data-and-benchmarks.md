@@ -44,8 +44,8 @@ reference/
 │   ├── results-and-benchmarking.xlsx
 │   └── *_segments.json             # 10 saved Gemini+Whisper outputs
 └── submission/
-    ├── alan-wong-fyp-final-report.pdf
-    ├── alan-wong-fyp-final-report.docx
+    ├── fyp-final-report.pdf
+    ├── fyp-final-report.docx
     └── fyp-demo-video.mp4
 ```
 
@@ -77,7 +77,7 @@ Reference outputs for comparison (not loaded by app at runtime):
 - `Timestamps`: always `START-END` with `MM:SS` (minutes may be multi-digit for long videos)
 - `Transcription`: optional in raw Gemini output; present after Whisper merge
 
-## Runtime storage (reimplementation)
+## Runtime storage
 
 ```
 storage/uploads/
@@ -92,7 +92,7 @@ Gitignored; not committed.
 
 ## Evaluation gap
 
-The original project has **no automated evaluation script**. To benchmark:
+There is **no automated evaluation script** in this repo yet. To benchmark:
 
 1. Run segmentation on a benchmark video (convert mpg→mp4 if needed).
 2. Compare segment boundaries to `ground-truths.txt` (temporal IoU or boundary F1).

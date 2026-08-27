@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Segment, Summary } from "@fyp/shared";
+import type { Segment, Summary } from "@unsupervised-segmentation/shared";
 import { SegmentTable } from "./SegmentTable";
 import { SummaryCard } from "./SummaryCard";
 

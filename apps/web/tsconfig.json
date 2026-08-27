@@ -20,8 +20,8 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@fyp/shared": ["../../packages/shared/src/index.ts"],
-      "@fyp/shared/*": ["../../packages/shared/src/*"]
+      "@unsupervised-segmentation/shared": ["../../packages/shared/src/index.ts"],
+      "@unsupervised-segmentation/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "include": [

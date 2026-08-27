@@ -17,7 +17,7 @@
 | Model | Cost | Quality | Caveats |
 |-------|------|---------|---------|
 | **`gemini-2.5-flash`** (default) | Free tier | Best free cloud option for instructional steps | API key required; rate limits |
-| `gemini-2.0-flash` | Free tier | Good (original FYP) | Older than 2.5 Flash |
+| `gemini-2.0-flash` | Free tier | Good baseline | Older than 2.5 Flash |
 | `gemini-2.5-flash-lite` | Free tier | Faster, more requests/day | Weaker boundaries |
 | `gemini-2.5-pro` | Mostly paid / tiny free quota | Higher quality | Not for batch benchmarks on free tier |
 
@@ -40,7 +40,7 @@ WHISPER_DEVICE=cpu
 WHISPER_COMPUTE_TYPE=int8
 ```
 
-**Mac CPU too slow?** Set `WHISPER_MODEL=medium` and restart uvicorn.
+**Mac CPU too slow?** Set `WHISPER_MODEL=medium` and restart `./scripts/start-transcription.sh`.
 
 ---
 
@@ -50,7 +50,7 @@ WHISPER_COMPUTE_TYPE=int8
 |-----------|-------------|-------|
 | Scene detection | PySceneDetect `content` | Not semantic “steps” |
 | Frame features | ResNet50 or CLIP | CLIP better semantics |
-| Clustering | KMeans + silhouette | Same as original FYP |
+| Clustering | KMeans + silhouette | `scripts/cluster_frames.py` |
 | Captions | BLIP base | BLIP-2 if quality matters |
 
 ---

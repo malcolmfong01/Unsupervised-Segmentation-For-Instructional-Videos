@@ -4,11 +4,13 @@
 
 **Unsupervised Action Segmentation and Scene Understanding in Diverse Instructional Videos**
 
-## Author and source
+## Stack
 
-- **Author:** Alan Wong (FYP 2024/2025)
-- **Upstream repo:** https://github.com/alan-wkm/alan-fyp-2024 (MIT)
-- **Local archive:** `legacy/` (original Flask implementation, gitignored)
+- **Web:** Next.js 15 (App Router)
+- **Speech:** faster-whisper via FastAPI (`services/transcription`)
+- **Segmentation / summary:** Google Gemini (`apps/web/lib/gemini.ts`)
+
+See the root [README.md](../README.md) for setup and defaults (`gemini-2.5-flash`, `distil-large-v3`).
 
 ## Problem statement
 
@@ -19,7 +21,7 @@ Long instructional videos (coffee brewing, CPR, jump-starting a car, changing a 
 1. **Action segmentation** — Divide a video into instructional steps with title, timestamps, description, and aligned speech transcription.
 2. **Video summary** — Produce structured summary JSON (title, duration, main points, paragraph summary, keywords).
 3. **Web upload workflow** — User uploads a video, waits for transcription, then requests segments or summary.
-4. **Research experiments** (offline) — Frame extraction, scene detection, visual clustering, image captioning.
+4. **Research experiments** (offline) — Frame extraction, scene detection, visual clustering, image captioning via `scripts/`.
 
 ## Video domains (benchmark dataset)
 
@@ -35,19 +37,19 @@ Videos live under `data/benchmark-videos/` in five categories:
 
 Format: mostly `.mpg` (MPEG). Demo video: `making-coffee.mp4` (referenced in ground truth file).
 
-## Claimed results (from original README)
+## Benchmark notes
 
-- ~90% segmentation accuracy (qualitative; no automated metric script in original repo)
+- Qualitative segmentation quality on instructional benchmarks (no automated metric script shipped in-repo)
 - Structured chapters improve navigation
-- Multimodal pipeline (visual + audio) described in methodology
+- Multimodal methodology: Gemini for visual step boundaries, Whisper for speech alignment
 
-## What actually runs in production (original)
+## Production pipeline
 
-Only **Faster Whisper** (speech) + **Google Gemini 2.0 Flash** (multimodal segmentation) are wired into the Flask app. Visual clustering and PySceneDetect scripts in `legacy/dev-space/` are research prototypes and were **not** integrated into the live web app.
+**Faster Whisper** (word-level ASR) and **Google Gemini** (multimodal segmentation and summary) power the web app. Offline visual tools in `scripts/` are optional and not required for upload → segments/summary.
 
-## Reimplementation goals
+## Goals
 
-1. **Behavior parity** — Same user-facing flow: upload → transcribe → segments or summary.
-2. **Better structure** — Monorepo with Next.js, typed contracts, separated transcription service.
-3. **Next.js UI** — Replace Flask/Jinja with React components.
-4. **Preserve benchmarks** — Keep `data/benchmark-videos/` and `reference/` for evaluation.
+1. **End-to-end workflow** — Upload → transcribe → segments or summary.
+2. **Modular structure** — Monorepo with Next.js, typed contracts, separated transcription service.
+3. **Clear UI** — React components for upload, segment table, and summary card.
+4. **Benchmarks** — `data/benchmark-videos/` and `reference/` for evaluation and comparison.

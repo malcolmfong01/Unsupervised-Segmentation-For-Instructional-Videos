@@ -34,7 +34,6 @@ Thumbs.db
 .cache/
 storage/huggingface/
 
-# Archived original Flask implementation (local reference only)
 legacy/
 
 # Accidental npm CLI output
