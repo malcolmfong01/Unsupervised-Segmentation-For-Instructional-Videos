@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Action Segmentation — Instructional Videos",
+  title: "Instructional Video Segmentator",
   description:
-    "Unsupervised action segmentation and scene understanding in instructional videos",
+    "Upload instructional videos, transcribe locally, and generate segments and summaries.",
 };
 
 export default function RootLayout({
@@ -28,7 +29,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full w-full flex flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

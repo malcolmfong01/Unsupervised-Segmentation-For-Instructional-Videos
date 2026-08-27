@@ -1,4 +1,14 @@
 import type { Summary } from "@unsupervised-segmentation/shared";
+import {
+  Box,
+  Chip,
+  Divider,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+  Typography,
+} from "@mui/material";
 
 interface SummaryCardProps {
   summary: Summary;
@@ -6,25 +16,57 @@ interface SummaryCardProps {
 
 export function SummaryCard({ summary }: SummaryCardProps) {
   return (
-    <div className="summary-container">
-      <h2 className="summary-title">{summary.Title}</h2>
-      <p className="summary-duration">Duration: {summary.Duration}</p>
+    <Stack spacing={2}>
+      <Box>
+        <Typography variant="h6" color="primary">
+          {summary.Title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Duration: {summary.Duration}
+        </Typography>
+      </Box>
 
-      <h3 className="summary-subtitle">Keywords</h3>
-      <ul className="summary-keywords">
-        {summary.Keywords.map((keyword) => (
-          <li key={keyword}>{keyword}</li>
-        ))}
-      </ul>
+      <Divider />
 
-      <h3 className="summary-subtitle">Main Points</h3>
-      <ol className="summary-main-points">
-        {summary.MainPoints.map((point, i) => (
-          <li key={i}>{point}</li>
-        ))}
-      </ol>
+      <Box>
+        <Typography variant="subtitle2" gutterBottom>
+          Keywords
+        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 1.5,
+            rowGap: 1.5,
+          }}
+        >
+          {summary.Keywords.map((keyword) => (
+            <Chip key={keyword} label={keyword} size="small" />
+          ))}
+        </Box>
+      </Box>
 
-      <p className="summary-text">{summary.Summary}</p>
-    </div>
+      <Box>
+        <Typography variant="subtitle2" gutterBottom>
+          Main Points
+        </Typography>
+        <List dense disablePadding>
+          {summary.MainPoints.map((point, i) => (
+            <ListItem key={i} disableGutters sx={{ py: 0.25 }}>
+              <ListItemText
+                primary={`${i + 1}. ${point}`}
+                slotProps={{ primary: { variant: "body2" } }}
+              />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
+
+      <Divider />
+
+      <Typography variant="body1" sx={{ lineHeight: 1.7 }}>
+        {summary.Summary}
+      </Typography>
+    </Stack>
   );
 }

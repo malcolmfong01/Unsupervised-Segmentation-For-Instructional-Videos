@@ -9,8 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@unsupervised-segmentation/shared": "file:../../packages/shared",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@google/genai": "^2.7.0",
+    "@mui/icons-material": "^9.0.1",
+    "@mui/material": "^9.0.1",
+    "@mui/material-nextjs": "^9.0.1",
+    "@unsupervised-segmentation/shared": "file:../../packages/shared",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4"
