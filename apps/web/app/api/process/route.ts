@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     const videoPath = await resolveVideoPath(videoId);
-    const wordTimestampsPath = await resolveWordTimestampsPath();
+    const wordTimestampsPath = await resolveWordTimestampsPath(videoId);
     const { segments, summary } = await generateSegmentsAndSummary(
       videoPath,
       wordTimestampsPath

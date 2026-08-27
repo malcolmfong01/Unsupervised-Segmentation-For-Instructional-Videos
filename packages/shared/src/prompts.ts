@@ -1,4 +1,15 @@
-export type SegmentGranularity = "fine" | "balanced";
+import type {
+  SegmentGranularity,
+  SegmentationProfile,
+} from "./segmentation-config";
+
+export type { SegmentGranularity, SegmentationProfile };
+
+export interface SegmentationPromptOptions {
+  profile?: SegmentationProfile;
+  granularity?: SegmentGranularity;
+  transcriptHint?: string;
+}
 
 const STRUCTURAL_GUARDRAILS = `## Strict Structural Guardrails (Non-Negotiable)
 These lifecycle boundaries must remain completely separate segments. Never merge across a phase boundary:
@@ -16,7 +27,7 @@ const MICRO_SEGMENTATION_PREVENTION = `## Micro-Segmentation Prevention
 - NEVER create a segment shorter than 10 seconds unless a hard lifecycle split forces it.
 - If consecutive actions each take less than 15 seconds (e.g. tightening nuts, lowering the car, and removing the jack), synthesize them into a single coherent instructional milestone with a unified description — provided they do not violate the Strict Structural Guardrails.`;
 
-const BOUNDARY_HEURISTICS = `## When to start a new segment
+const INSTRUCTIONAL_BOUNDARY_HEURISTICS = `## When to start a new segment
 Start a new segment when any of these occur:
 - A new tool is picked up or used (jack, wrench, hub-cap tool).
 - The primary object of focus changes (trunk → wheel → spare).
@@ -24,7 +35,7 @@ Start a new segment when any of these occur:
 - A safety or setup check is performed before physical work.
 - The camera location or shot clearly changes for a new sub-task.`;
 
-const TIMESTAMP_RULES = `## Timestamp rules
+const INSTRUCTIONAL_TIMESTAMP_RULES = `## Timestamp rules
 - Use "M:SS-M:SS" or "MM:SS-MM:SS" (e.g. "0:00-0:15", "1:05-1:22").
 - First segment starts at 0:00; last segment ends at the video end.
 - Perfect Contiguity: The starting second of a segment must match the exact ending second of the previous segment. Ensure there are absolutely no gaps, no overlaps, and no mid-sentence cuts.`;
@@ -37,7 +48,7 @@ const TITLE_DISCIPLINE = `## Specific Title Discipline
 const FIELD_GUIDANCE = `## Field guidance
 - Description: one segment = one primary action; state what is seen and what the instructor does (not a list of unrelated tips).`;
 
-const SELF_CHECK = `## Before you respond, verify
+const INSTRUCTIONAL_SELF_CHECK = `## Before you respond, verify
 - Every Title starts with an imperative verb and uses no banned generic placeholder.
 - No segment crosses a Phase 1-6 structural guardrail.
 - Timestamps are perfectly contiguous: no gaps, no overlaps, no mid-sentence cuts.
@@ -45,7 +56,42 @@ const SELF_CHECK = `## Before you respond, verify
 - Output is ONLY valid JSON matching the schema (no markdown, no commentary).
 If any check fails, fix it before returning JSON.`;
 
-function granularityBlock(granularity: SegmentGranularity): string {
+const HTM_BOUNDARY_HEURISTICS = `## When to start a new segment
+Start a new segment when any of these occur:
+- The narrator completes a full spoken sentence (. ! ?).
+- A noticeable pause or topic shift in the narration (roughly 2+ seconds).
+- The instructor uses a transition ("next", "now", "then", "so", "first") that begins a new alignable sentence.`;
+
+const HTM_SPLITTING_RULES = `## HTM-Align splitting (alignable sentences)
+- Each segment = ONE alignable spoken sentence (~5–15 seconds typical; match HTM-Align ground-truth granularity).
+- Each line in the Transcription hint below must become exactly ONE segment when provided.
+- Merge comma-separated clauses into the same segment when they belong to one spoken sentence.
+- GAPS ARE ALLOWED: do not label silence, music, or non-narrated footage.
+- The first segment does NOT need to start at 0:00; the last does NOT need to reach the video end.
+- Segments must not overlap each other.
+- Align segment boundaries to when speech begins and ends.`;
+
+const HTM_TIMESTAMP_RULES = `## Timestamp rules
+- Use "M:SS-M:SS" or "MM:SS-MM:SS" (e.g. "0:15-0:28", "1:05-1:18").
+- Fit each segment to the full alignable sentence span; gaps between segments are expected.
+- Do not overlap segments.`;
+
+const HTM_TITLE_DISCIPLINE = `## Title discipline
+- Paraphrase the spoken content in under 8 words (e.g. "Add garlic", "Heat olive oil").
+- Use an active verb when possible. Avoid generic chapter titles like "Introduction".`;
+
+const HTM_FIELD_GUIDANCE = `## Field guidance
+- Description: one sentence summarizing the alignable spoken sentence and visible action.
+- One segment = one HTM-Align alignable sentence, not a micro-phrase or procedural chapter.`;
+
+const HTM_SELF_CHECK = `## Before you respond, verify
+- One transcription line → one segment (when hint is provided).
+- Most segments are ~5–15 seconds; merge clauses that belong to one spoken sentence.
+- Gaps between segments are OK; segments do not overlap.
+- Output is ONLY valid JSON matching the schema (no markdown, no commentary).
+If any check fails, fix it before returning JSON.`;
+
+function instructionalGranularityBlock(granularity: SegmentGranularity): string {
   if (granularity === "fine") {
     return `## Granularity: fine
 - One physical action per segment (single verb-led step a learner would pause for).
@@ -60,7 +106,7 @@ function granularityBlock(granularity: SegmentGranularity): string {
 - Phases are OK only when they share one action; never merge items from the Strict Structural Guardrails above.`;
 }
 
-const FEW_SHOT_EXAMPLE = `## Example (correct splits for a tire-change clip — illustrative timestamps)
+const INSTRUCTIONAL_FEW_SHOT = `## Example (instructional splits for a tire-change clip)
 {
   "segments": [
     {"Title": "Introduce flat tire problem", "Timestamps": "0:00-0:12", "Description": "Presenter explains inconvenience of a flat and that self-service saves time."},
@@ -70,33 +116,162 @@ const FEW_SHOT_EXAMPLE = `## Example (correct splits for a tire-change clip — 
   ]
 }`;
 
+const HTM_FEW_SHOT = `## Example (HTM-Align style — gaps OK, alignable sentences)
+{
+  "segments": [
+    {"Title": "Heat achiote oil", "Timestamps": "0:15-0:24", "Description": "Instructor heats achiote oil in the pan."},
+    {"Title": "Add and stir garlic", "Timestamps": "0:28-0:38", "Description": "Adds garlic and stirs as it cooks in the oil."},
+    {"Title": "Add chopped onion", "Timestamps": "0:38-0:48", "Description": "Adds a whole onion chopped into pieces."},
+    {"Title": "Add cumin", "Timestamps": "0:48-1:00", "Description": "Adds about two teaspoons of cumin."}
+  ]
+}`;
+
+function transcriptBlock(transcriptHint: string | undefined): string {
+  if (!transcriptHint?.trim()) {
+    return "";
+  }
+  return `## Transcription hint (one line = one segment; use these times)
+${transcriptHint.trim()}`;
+}
+
+function instructionalPromptSections(granularity: SegmentGranularity): string[] {
+  return [
+    instructionalGranularityBlock(granularity),
+    STRUCTURAL_GUARDRAILS,
+    MICRO_SEGMENTATION_PREVENTION,
+    INSTRUCTIONAL_BOUNDARY_HEURISTICS,
+    INSTRUCTIONAL_TIMESTAMP_RULES,
+    TITLE_DISCIPLINE,
+    FIELD_GUIDANCE,
+    INSTRUCTIONAL_FEW_SHOT,
+    INSTRUCTIONAL_SELF_CHECK,
+  ];
+}
+
+function htmAlignPromptSections(transcriptHint?: string): string[] {
+  return [
+    `## Profile: htm-align
+- Optimize for HTM-Align benchmark scoring (alignable spoken sentences).
+- Match alignable-sentence granularity (~5–15 seconds), not micro-phrases or full-video chapters.`,
+    HTM_SPLITTING_RULES,
+    HTM_BOUNDARY_HEURISTICS,
+    transcriptBlock(transcriptHint),
+    HTM_TIMESTAMP_RULES,
+    HTM_TITLE_DISCIPLINE,
+    HTM_FIELD_GUIDANCE,
+    HTM_FEW_SHOT,
+    HTM_SELF_CHECK,
+  ].filter(Boolean);
+}
+
+function resolveOptions(
+  options?: SegmentationPromptOptions | SegmentGranularity
+): Required<Pick<SegmentationPromptOptions, "profile" | "granularity">> &
+  Pick<SegmentationPromptOptions, "transcriptHint"> {
+  if (typeof options === "string") {
+    return {
+      profile: "instructional",
+      granularity: options,
+    };
+  }
+  return {
+    profile: options?.profile ?? "instructional",
+    granularity: options?.granularity ?? "balanced",
+    transcriptHint: options?.transcriptHint,
+  };
+}
+
 export function segmentationPrompt(
   videoName: string,
-  granularity: SegmentGranularity = "balanced"
+  options?: SegmentationPromptOptions | SegmentGranularity
 ): string {
-  return `You are an expert at decomposing instructional and how-to videos into follow-along steps a learner can navigate.
+  const { profile, granularity, transcriptHint } = resolveOptions(options);
+  const sections =
+    profile === "htm-align"
+      ? htmAlignPromptSections(transcriptHint)
+      : instructionalPromptSections(granularity);
+
+  const taskIntro =
+    profile === "htm-align"
+      ? `Segment the video "${videoName}" into alignable spoken sentences for step-localization evaluation.`
+      : `Segment the instructional video "${videoName}" into follow-along steps a learner can navigate.`;
+
+  return `You are an expert at decomposing instructional and how-to videos.
 
 ## Task
-Segment the instructional video "${videoName}".
+${taskIntro}
 Return ONLY a JSON object (no markdown, no commentary) with a "segments" array.
 
-${STRUCTURAL_GUARDRAILS}
+${sections.join("\n\n")}`;
+}
 
-${granularityBlock(granularity)}
+export function htmAlignLabelingPrompt(
+  videoName: string,
+  anchoredSegments: Array<{
+    Timestamps: string;
+    Transcription?: string;
+    Description: string;
+  }>
+): string {
+  const segmentLines = anchoredSegments
+    .map((segment, index) => {
+      const spoken =
+        segment.Transcription?.trim() || segment.Description.trim();
+      return `${index + 1}. ${segment.Timestamps} — "${spoken}"`;
+    })
+    .join("\n");
 
-${MICRO_SEGMENTATION_PREVENTION}
+  return `You are labeling pre-segmented alignable sentences for HTM-Align step-localization evaluation.
 
-${BOUNDARY_HEURISTICS}
+## Task
+Watch the video "${videoName}" and write a Title and Description for each segment below.
+Timestamps are FIXED from Whisper speech alignment — do NOT change, add, remove, or reorder segments.
+Each segment is one alignable spoken sentence (~5–15 seconds typical).
 
-${TIMESTAMP_RULES}
+## Segments (${anchoredSegments.length} total)
+${segmentLines}
 
-${TITLE_DISCIPLINE}
+## Title rules
+- Paraphrase the spoken sentence in under 8 words (e.g. "Add garlic", "Heat olive oil").
+- Use an active verb when possible. Avoid generic titles like "Introduction".
 
-${FIELD_GUIDANCE}
+## Description rules
+- One sentence summarizing the alignable spoken sentence and visible action in that time range.
 
-${FEW_SHOT_EXAMPLE}
+## Output
+Return ONLY valid JSON with a "segments" array of exactly ${anchoredSegments.length} objects.
+Each object must have "Title" and "Description" only (no Timestamps field).`;
+}
 
-${SELF_CHECK}`;
+export function htmAlignPhraseGroupingPrompt(
+  videoName: string,
+  phrases: Array<{ index: number; timestamps: string; text: string }>
+): string {
+  const phraseLines = phrases
+    .map(
+      (phrase) =>
+        `${phrase.index}. [${phrase.timestamps}] "${phrase.text.trim()}"`
+    )
+    .join("\n");
+
+  return `You are grouping Whisper speech phrases into HTM-Align alignable sentences for "${videoName}".
+
+## Task
+Watch the transcript and partition the numbered phrases below into alignable spoken sentences.
+Each group should match one HTM-Align ground-truth step: a single procedural utterance (~5–15 seconds typical).
+
+## Rules
+- Every phrase index from 0 to ${phrases.length - 1} must appear in exactly one group.
+- Groups must list contiguous ascending indices (e.g. [2,3,4], not [2,4]).
+- Merge consecutive phrases that belong to one spoken sentence or single instructional step.
+- Start a new group on clear topic/action changes, long pauses, or new step transitions.
+- Do NOT group phrases separated by non-narrated gaps or unrelated actions.
+
+## Phrases (${phrases.length} total)
+${phraseLines}
+
+## Output
+Return ONLY valid JSON: { "groups": [[0,1],[2],...] }`;
 }
 
 export function summaryPrompt(videoName: string): string {

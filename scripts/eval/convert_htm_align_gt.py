@@ -52,20 +52,6 @@ def write_splits(video_ids: list[str], out_dir: Path) -> None:
     full_path = splits / "full_80.txt"
     full_path.write_text("\n".join(video_ids) + "\n", encoding="utf-8")
 
-    subset_path = splits / "subset_30.txt"
-    if not subset_path.exists():
-        subset_path.write_text(
-            "\n".join(
-                [
-                    "# Fill this list after confirming the 30-video HTM-Align subset with your prof.",
-                    "# Example (first 30 IDs from full_80):",
-                    *video_ids[:30],
-                ]
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

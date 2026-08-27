@@ -198,13 +198,18 @@ Regex: `\[(\d+\.\d+)s\s*->\s*(\d+\.\d+)s\]\s*(.+)`
 
 ## Gemini prompts
 
-Defined in [`packages/shared/src/prompts.ts`](../packages/shared/src/prompts.ts). Segmentation uses `segmentationPrompt(videoName, granularity)`.
+Defined in [`packages/shared/src/segmentation-config.ts`](../packages/shared/src/segmentation-config.ts) and [`packages/shared/src/prompts.ts`](../packages/shared/src/prompts.ts). Segmentation uses `segmentationPrompt(videoName, options)`.
 
 ### Segmentation
 
-**Env:** `SEGMENT_GRANULARITY=balanced` (default) or `fine` (see `apps/web/.env.local.example`).
+**Env:** `SEGMENTATION_PROFILE=instructional` (default) or `htm-align`. When instructional, `SEGMENT_GRANULARITY=balanced` (default) or `fine`. Set in `apps/web/.env.local`; `batch_segment.py` records the active profile in `predictions/segmentation_profile.json`.
 
-**Structure:**
+| Profile | Use | Prompt style |
+|---------|-----|----------------|
+| `instructional` | Web app, FYP demo | Contiguous learner steps (~15–45s) |
+| `htm-align` | HTM-Align benchmark | Short speech phrases, gaps OK, Whisper transcript hint |
+
+**Structure (instructional):**
 
 1. Role — procedural / how-to decomposition for follow-along navigation.
 2. **Always split (non-negotiable)** — never merge intro with tool location; loosen-on-ground with jacking; jacking with wheel removal; install with wrap-up tips; etc.

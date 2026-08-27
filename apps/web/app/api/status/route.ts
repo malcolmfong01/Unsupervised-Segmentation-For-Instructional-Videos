@@ -1,4 +1,4 @@
-import { getTranscriptionServiceUrl } from "@/lib/config";
+import { getSegmentationSettings, getTranscriptionServiceUrl } from "@/lib/config";
 import { jsonOk } from "@/lib/api-response";
 
 export const runtime = "nodejs";
@@ -33,6 +33,7 @@ export async function GET() {
   }
 
   const geminiConfigured = isGeminiConfigured();
+  const segmentation = getSegmentationSettings();
 
   return jsonOk({
     transcription: {
@@ -47,6 +48,10 @@ export async function GET() {
       error: geminiConfigured
         ? null
         : "Set GEMINI_API_KEY in apps/web/.env.local (free key from Google AI Studio)",
+    },
+    segmentation: {
+      profile: segmentation.profile,
+      granularity: segmentation.granularity,
     },
     ready: transcriptionOk && geminiConfigured,
   });

@@ -56,7 +56,7 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | Script | Role |
 |--------|------|
 | `batch_segment.py` | Sequential transcribe + `POST /api/segments` for a video list |
-| `evaluate_segments.py` | Count accuracy, R@1, temporal IoU → `metrics.csv` / `summary.json` |
+| `evaluate_segments.py` | Count accuracy, R@1, mIoU, frame accuracy, edit score → `metrics.csv` / `summary.json` / `report.md` |
 | `convert_htm_align_gt.py` | Download + convert HTM-Align JSON to per-video GT |
 | `download_htm_align_videos.py` | Download HTM-Align videos via yt-dlp |
 | `convert_crosstask_gt.py` | Download + convert CrossTask annotations to GT JSON |
@@ -82,7 +82,6 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | Path | Role |
 |------|------|
 | `data/benchmark-videos/` | Benchmark `.mpg` sets (large files gitignored) |
-| `data/eval/tier_a/` | Tier A manifest, coffee GT, video lists |
 | `data/htm_align/` | HTM-Align annotations, GT, splits |
 | `data/crosstask/` | CrossTask GT (stretch) |
 | `results/` | Eval outputs (gitignored) |

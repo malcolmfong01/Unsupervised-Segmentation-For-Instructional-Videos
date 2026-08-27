@@ -3,58 +3,47 @@
 | Folder | Purpose |
 |--------|---------|
 | **Root** (`setup.sh`, `run-all.sh`, …) | Dev environment — install deps and start services |
-| **`eval/`** | Tier A + B evaluation — batch inference, scoring, dataset converters |
+| **`eval/`** | HTM-Align batch inference, scoring, dataset converters |
 | **`research/`** | Unsupervised research pipeline — frames, scenes, clustering, captions |
-| **`test/`** | Schema checks and unit-style tests |
+| **`test/`** | Schema checks and unit tests |
 
-Python deps for eval + research: `pip install -r scripts/requirements.txt` (plus `yt-dlp` for HTM-Align video download).
+Python deps: `pip install -r scripts/requirements.txt` (plus `yt-dlp` for HTM-Align video download).
 
 ## Dev (repo root)
 
 ```bash
-./scripts/setup.sh              # one-time install
-./scripts/run-all.sh            # transcription + web
-./scripts/start-transcription.sh
-./scripts/start-web.sh
+./scripts/setup.sh
+./scripts/run-all.sh
 ```
 
-Or: `npm run setup`, `npm run start`, `npm run dev:transcription`.
+Or: `npm run setup`, `npm run start`.
 
 ## Evaluation (`eval/`)
 
 | Script | Role |
 |--------|------|
-| `batch_segment.py` | Transcribe + `POST /api/segments` for a video list |
-| `evaluate_segments.py` | Count accuracy, R@1, temporal IoU → `metrics.csv` / `summary.json` |
-| `convert_htm_align_gt.py` | Download + convert HTM-Align JSON to per-video GT |
-| `download_htm_align_videos.py` | Download HTM-Align videos via yt-dlp |
-| `convert_crosstask_gt.py` | Convert CrossTask release zip to GT JSON |
+| `batch_segment.py` | Transcribe + segment videos via local API |
+| `evaluate_segments.py` | R@1 and IoU metrics → `metrics.csv`, `summary.json`, `report.md` |
+| `build_whisper_predictions.mjs` | Rebuild predictions from cached word timestamps (no Gemini) |
+| `convert_htm_align_gt.py` | Convert HTM-Align JSON to per-video GT |
+| `download_htm_align_videos.py` | Download videos via yt-dlp |
+| `lib/` | Metrics, I/O, and report helpers |
+
+Set `SEGMENTATION_PROFILE=htm-align` in `apps/web/.env.local` before batch segmentation.
 
 ```bash
-python3 scripts/eval/batch_segment.py --manifest data/eval/tier_a/manifest.json ...
-python3 scripts/eval/evaluate_segments.py --predictions results/tier_a/predictions ...
+python3 scripts/eval/evaluate_segments.py
 ```
 
-See [README.md](../README.md#evaluation-tier-a--b) for full commands.
+See [README.md](../README.md#htm-align-evaluation) for the full workflow.
 
 ## Research (`research/`)
-
-| Script | Role |
-|--------|------|
-| `extract_frames.py` | 1 FPS frame export (OpenCV) |
-| `scene_detect.py` | PySceneDetect scene boundaries |
-| `cluster_frames.py` | ResNet + KMeans clustering |
-| `caption_image.py` | BLIP image captioning |
 
 See [docs/04-research-pipeline.md](../docs/04-research-pipeline.md).
 
 ## Test (`test/`)
 
-| Script | Role |
-|--------|------|
-| `validate_benchmark_schema.ts` | Validate `reference/benchmark-results/` JSON schema |
-| `test_transcription_merge.mjs` | Transcription merge helper tests |
-
 ```bash
+python3 scripts/test/test_evaluate_segments.py
 npm run validate:benchmarks
 ```

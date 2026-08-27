@@ -1,57 +1,46 @@
 #!/usr/bin/env python3
-"""Batch transcribe + segment videos via the local Next.js and Whisper services."""
+"""Batch transcribe and segment HTM-Align videos via local web and Whisper services."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_UPLOAD_DIR = REPO_ROOT / "storage" / "uploads"
-DEFAULT_MANIFEST = REPO_ROOT / "data" / "eval" / "tier_a" / "manifest.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lib.common import (
+    DEFAULT_HTM_PREDICTIONS_DIR,
+    DEFAULT_HTM_SAMPLE_SPLIT,
+    DEFAULT_HTM_VIDEO_DIR,
+    DEFAULT_UPLOAD_DIR,
+    http_json,
+    load_video_list,
+    wait_for_services,
+)
 
 
-def http_json(
-    method: str,
-    url: str,
-    payload: dict | None = None,
-    timeout: float = 600.0,
-) -> dict:
-    data = None
-    headers = {"Accept": "application/json"}
-    if payload is not None:
-        data = json.dumps(payload).encode("utf-8")
-        headers["Content-Type"] = "application/json"
-
-    request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8")
-            return json.loads(body)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"{method} {url} failed ({exc.code}): {detail}") from exc
+def fetch_segmentation_profile(base_url: str) -> dict:
+    payload = http_json("GET", f"{base_url.rstrip('/')}/api/status", timeout=10.0)
+    if not payload.get("success"):
+        raise RuntimeError(f"Status check failed: {payload}")
+    segmentation = payload.get("data", {}).get("segmentation")
+    if not segmentation:
+        raise RuntimeError("Status response missing segmentation settings")
+    return segmentation
 
 
-def wait_for_ready(base_url: str, timeout_sec: float = 120.0) -> None:
-    deadline = time.time() + timeout_sec
-    status_url = f"{base_url.rstrip('/')}/api/status"
-    while time.time() < deadline:
-        try:
-            payload = http_json("GET", status_url, timeout=10.0)
-            if payload.get("success") and payload.get("data", {}).get("ready"):
-                return
-        except Exception:
-            pass
-        time.sleep(2.0)
-    raise TimeoutError(f"Services not ready at {status_url}")
+def write_segmentation_profile(output_dir: Path, profile: dict) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / "segmentation_profile.json"
+    path.write_text(json.dumps(profile, indent=2) + "\n", encoding="utf-8")
+    print(f"Segmentation profile: {profile.get('profile', 'unknown')}")
+    print(f"Wrote {path}")
 
 
 def pick_video_encoder() -> list[str]:
@@ -97,103 +86,87 @@ def ensure_mp4(source: Path, upload_dir: Path, video_id: str) -> Path:
     return target
 
 
-def transcribe(
-    transcription_url: str,
-    video_path: Path,
-    upload_dir: Path,
-    archive_timestamps: bool,
-    video_id: str,
-) -> None:
-    payload = {
-        "video_path": str(video_path.resolve()),
-        "output_dir": str(upload_dir.resolve()),
-    }
-    response = http_json(
+def transcribe(transcription_url: str, video_path: Path, upload_dir: Path) -> None:
+    http_json(
         "POST",
         f"{transcription_url.rstrip('/')}/transcribe",
-        payload,
+        {
+            "video_path": str(video_path.resolve()),
+            "output_dir": str(upload_dir.resolve()),
+        },
         timeout=1800.0,
     )
-    word_file = Path(response["word_timestamps_file"])
-    if archive_timestamps and word_file.exists():
-        archive_path = upload_dir / f"{video_id}_word_timestamps.txt"
-        shutil.copy2(word_file, archive_path)
 
 
-def segment(base_url: str, video_id: str, timeout: float) -> list:
-    payload = http_json(
-        "POST",
-        f"{base_url.rstrip('/')}/api/segments",
-        {"videoId": video_id},
-        timeout=timeout,
-    )
-    if not payload.get("success"):
-        raise RuntimeError(payload.get("message", "Segmentation failed"))
-    return payload["data"]
+def _parse_retry_delay_sec(message: str) -> float:
+    match = re.search(r"retry in ([0-9.]+)s", message, re.IGNORECASE)
+    if match:
+        return float(match.group(1)) + 2.0
+    return 60.0
 
 
-def load_manifest(path: Path) -> list[dict]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise ValueError("Manifest must be a JSON array")
-    return data
-
-
-def load_video_list(path: Path) -> list[str]:
-    return [
-        line.strip()
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.strip().startswith("#")
-    ]
-
-
-def resolve_jobs(args: argparse.Namespace) -> list[dict]:
-    if args.manifest:
-        manifest = load_manifest(Path(args.manifest))
-        if args.video_list:
-            allowed = set(load_video_list(Path(args.video_list)))
-            manifest = [entry for entry in manifest if entry["videoId"] in allowed]
-        return manifest
-
-    if args.video_list:
-        jobs = []
-        for video_id in load_video_list(Path(args.video_list)):
-            source = Path(args.source_dir) / f"{video_id}.mp4"
-            jobs.append({"videoId": video_id, "source": str(source)})
-        return jobs
-
-    raise ValueError("Provide --manifest or --video-list")
+def segment(
+    base_url: str,
+    video_id: str,
+    timeout: float,
+    *,
+    max_429_retries: int = 5,
+) -> list:
+    url = f"{base_url.rstrip('/')}/api/segments"
+    last_error: Exception | None = None
+    for attempt in range(max_429_retries + 1):
+        try:
+            payload = http_json(
+                "POST",
+                url,
+                {"videoId": video_id},
+                timeout=timeout,
+            )
+            if not payload.get("success"):
+                raise RuntimeError(payload.get("message", "Segmentation failed"))
+            return payload["data"]
+        except RuntimeError as exc:
+            last_error = exc
+            message = str(exc)
+            if " 429" not in message or attempt >= max_429_retries:
+                raise
+            delay = _parse_retry_delay_sec(message)
+            print(
+                f"RETRY {video_id} after 429 ({attempt + 1}/{max_429_retries}) in {delay:.0f}s",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise last_error or RuntimeError("Segmentation failed")
 
 
 def process_video(
-    entry: dict,
+    video_id: str,
+    source_dir: Path,
     args: argparse.Namespace,
     upload_dir: Path,
     output_dir: Path,
 ) -> None:
-    video_id = entry["videoId"]
     output_path = output_dir / f"{video_id}_segments.json"
     if args.skip_existing and output_path.exists():
         print(f"SKIP {video_id} (exists)")
         return
 
-    source = Path(entry.get("source", ""))
+    source = source_dir / f"{video_id}.mp4"
     if not source.is_file():
-        raise FileNotFoundError(f"Source video not found for {video_id}: {source}")
+        raise FileNotFoundError(f"Source video not found: {source}")
 
     print(f"START {video_id}")
     video_path = ensure_mp4(source, upload_dir, video_id)
 
     if not args.skip_transcribe:
-        transcribe(
-            args.transcription_url,
-            video_path,
-            upload_dir,
-            archive_timestamps=args.archive_timestamps,
-            video_id=video_id,
-        )
+        transcribe(args.transcription_url, video_path, upload_dir)
 
-    segments = segment(args.base_url, video_id, timeout=args.segment_timeout)
+    segments = segment(
+        args.base_url,
+        video_id,
+        timeout=args.segment_timeout,
+        max_429_retries=args.max_429_retries,
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(segments, indent=2), encoding="utf-8")
     print(f"DONE {video_id} ({len(segments)} segments) -> {output_path}")
@@ -201,40 +174,46 @@ def process_video(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, help="Tier A manifest.json with source paths")
-    parser.add_argument("--video-list", type=Path, help="Optional subset list of video IDs")
+    parser.add_argument(
+        "--video-list",
+        type=Path,
+        default=DEFAULT_HTM_SAMPLE_SPLIT,
+        help="Newline-separated HTM-Align video IDs",
+    )
     parser.add_argument(
         "--source-dir",
         type=Path,
-        default=REPO_ROOT / "data" / "htm_align" / "videos",
-        help="Directory of {videoId}.mp4 files for --video-list without manifest",
+        default=DEFAULT_HTM_VIDEO_DIR,
+        help="Directory of {videoId}.mp4 files",
     )
-    parser.add_argument(
-        "--base-url",
-        default="http://localhost:3000",
-        help="Next.js base URL",
-    )
+    parser.add_argument("--base-url", default="http://localhost:3000", help="Next.js base URL")
     parser.add_argument(
         "--transcription-url",
         default="http://localhost:8001",
         help="Whisper FastAPI base URL",
     )
-    parser.add_argument(
-        "--upload-dir",
-        type=Path,
-        default=DEFAULT_UPLOAD_DIR,
-        help="Upload/work directory used by the web app",
-    )
+    parser.add_argument("--upload-dir", type=Path, default=DEFAULT_UPLOAD_DIR)
     parser.add_argument(
         "--output-dir",
         type=Path,
-        required=True,
-        help="Directory for copied prediction JSON files",
+        default=DEFAULT_HTM_PREDICTIONS_DIR,
+        help="Directory for {videoId}_segments.json outputs",
     )
     parser.add_argument("--skip-transcribe", action="store_true")
     parser.add_argument("--skip-existing", action="store_true")
-    parser.add_argument("--archive-timestamps", action="store_true")
     parser.add_argument("--segment-timeout", type=float, default=600.0)
+    parser.add_argument(
+        "--max-429-retries",
+        type=int,
+        default=5,
+        help="Retries per video when Gemini returns HTTP 429",
+    )
+    parser.add_argument(
+        "--inter-video-delay",
+        type=float,
+        default=30.0,
+        help="Seconds to wait between videos (reduces per-minute token bursts)",
+    )
     parser.add_argument("--no-wait", action="store_true", help="Skip /api/status preflight")
     return parser
 
@@ -243,21 +222,25 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
 
-    if not args.manifest and not args.video_list:
-        args.manifest = DEFAULT_MANIFEST
-
     if not args.no_wait:
-        wait_for_ready(args.base_url)
-
-    jobs = resolve_jobs(args)
-    failures: list[str] = []
-
-    for entry in jobs:
+        wait_for_services(args.base_url)
         try:
-            process_video(entry, args, args.upload_dir, args.output_dir)
+            write_segmentation_profile(
+                args.output_dir, fetch_segmentation_profile(args.base_url)
+            )
         except Exception as exc:  # noqa: BLE001
-            failures.append(f"{entry['videoId']}: {exc}")
-            print(f"ERROR {entry['videoId']}: {exc}", file=sys.stderr)
+            print(f"WARN could not record segmentation profile: {exc}", file=sys.stderr)
+
+    video_ids = load_video_list(args.video_list)
+    failures: list[str] = []
+    for index, video_id in enumerate(video_ids):
+        try:
+            process_video(video_id, args.source_dir, args, args.upload_dir, args.output_dir)
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"{video_id}: {exc}")
+            print(f"ERROR {video_id}: {exc}", file=sys.stderr)
+        if args.inter_video_delay > 0 and index + 1 < len(video_ids):
+            time.sleep(args.inter_video_delay)
 
     if failures:
         print("\nFailures:", file=sys.stderr)
@@ -265,7 +248,7 @@ def main() -> int:
             print(f"  - {item}", file=sys.stderr)
         return 1
 
-    print(f"Completed {len(jobs)} video(s)")
+    print(f"Completed {len(video_ids)} video(s)")
     return 0
 
 

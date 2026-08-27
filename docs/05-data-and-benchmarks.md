@@ -94,32 +94,14 @@ Gitignored; not committed.
 
 Scripts: `scripts/eval/evaluate_segments.py`, `scripts/eval/batch_segment.py`.
 
-### Tier A layout (`data/eval/tier_a/`)
+### HTM-Align layout
 
-| File | Purpose |
-|------|---------|
-| `manifest.json` | 10 benchmark videos + `making-coffee` with manual step counts |
-| `making-coffee_gt.json` | Temporal GT for one coffee video (seconds) |
-| `video_list.txt` | All Tier A video IDs |
-
-Run count accuracy:
+See [data/htm_align/README.md](../data/htm_align/README.md). Default eval split: `splits/sample_30_seed42.txt` (30 videos, seed 42).
 
 ```bash
-python3 scripts/eval/batch_segment.py \
-  --manifest data/eval/tier_a/manifest.json \
-  --output-dir results/tier_a/predictions
-
-python3 scripts/eval/evaluate_segments.py \
-  --predictions results/tier_a/predictions \
-  --manifest data/eval/tier_a/manifest.json \
-  --mode count \
-  --output results/tier_a
+python3 scripts/eval/batch_segment.py
+python3 scripts/eval/evaluate_segments.py
 ```
-
-### Tier B layout
-
-- **HTM-Align:** `data/htm_align/` — see [data/htm_align/README.md](../data/htm_align/README.md)
-- **CrossTask:** `data/crosstask/gt/` — converted from official release zip
 
 ### Ground truth JSON format
 
@@ -127,17 +109,30 @@ python3 scripts/eval/evaluate_segments.py \
 [{ "start": 44, "end": 77, "label": "Talk about Expresso" }]
 ```
 
-Times are in **seconds**. Predictions use the existing segment schema (`Timestamps: "0:44-1:17"`).
+Times are in **seconds**. Predictions use the segment schema (`Timestamps: "0:44-1:17"`).
 
 ### Metrics
 
-| Metric | Tier A | Tier B |
-|--------|--------|--------|
-| Segment count accuracy | Primary | Supplementary |
-| R@1 (start-in-GT) | Optional (`making-coffee`) | Primary |
-| Temporal IoU @ 0.1 / 0.3 / 0.5 | Optional | Primary |
+| Metric | Description |
+|--------|-------------|
+| R@1 | Fraction of GT steps with a predicted start inside the GT interval |
+| mIoU | Mean best-match temporal IoU per GT step |
+| IoU @ 0.1 / 0.3 / 0.5 | Fraction of GT steps with best-match IoU above threshold |
 
-Outputs: `results/{tier}/metrics.csv`, `summary.json`.
+Outputs: `results/{tier}/metrics.csv`, `summary.json`, `report.md`.
+
+Random sampling (default `--sample-size 10`, `--seed 42`):
+
+```bash
+python3 scripts/eval/evaluate_segments.py \
+  --predictions results/htm_align/predictions \
+  --ground-truth data/htm_align/gt \
+  --video-list data/htm_align/splits/full_80.txt \
+  --sample-size 10 \
+  --output results/htm_align
+```
+
+Use `--sample-size 0` to score every eligible video.
 
 ## Using benchmark videos
 

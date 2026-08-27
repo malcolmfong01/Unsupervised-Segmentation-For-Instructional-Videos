@@ -18,3 +18,8 @@ export interface WordEntry {
   start: number;
   end: number;
 }
+
+export interface HtmSegmentLabel {
+  Title: string;
+  Description: string;
+}

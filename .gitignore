@@ -68,12 +68,6 @@ results/**/*
 
 # One-off / email artifacts (not part of eval pipeline)
 scripts/eval/show_eval_case.py
-data/eval/DRAFT_EMAIL_DR_YEO.md
-data/eval/PROF_CHECKLIST.md
-data/eval/tier_a/rerun_video_list.txt
-data/eval/tier_a/retry_video_list.txt
-data/eval/tier_a/missing_video_list.txt
-
 # Evaluation dataset media and bulky downloads (keep locally)
 data/htm_align/videos/
 data/htm_align/videos/**

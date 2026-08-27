@@ -31,7 +31,8 @@ def _configure_huggingface_cache() -> str:
 
 _configure_huggingface_cache()
 
-import ffmpeg
+import subprocess
+
 from faster_whisper import WhisperModel
 
 DEFAULT_MODEL = "distil-large-v3"
@@ -42,11 +43,25 @@ FALLBACK_MODEL = "medium"
 
 
 def extract_audio(input_video: str) -> str:
-    """Extract mono WAV audio next to the source video."""
+    """Extract mono 16 kHz WAV audio next to the source video."""
     output_path = f"{os.path.splitext(input_video)[0]}.wav"
-    stream = ffmpeg.input(input_video)
-    stream = ffmpeg.output(stream, output_path)
-    ffmpeg.run(stream, overwrite_output=True, quiet=True)
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        input_video,
+        "-vn",
+        "-acodec",
+        "pcm_s16le",
+        "-ar",
+        "16000",
+        "-ac",
+        "1",
+        output_path,
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "ffmpeg audio extraction failed")
     return output_path
 
 
@@ -83,7 +98,8 @@ def transcribe_video(
     segments, _info = model.transcribe(audio_path, word_timestamps=True)
 
     target_dir = output_dir or os.path.dirname(input_video)
-    word_timestamp_file = os.path.join(target_dir, "word_timestamps.txt")
+    video_stem = Path(input_video).stem
+    word_timestamp_file = os.path.join(target_dir, f"{video_stem}_word_timestamps.txt")
 
     with open(word_timestamp_file, "w", encoding="utf-8") as word_file:
         for segment in segments:

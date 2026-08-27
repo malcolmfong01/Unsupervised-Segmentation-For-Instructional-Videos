@@ -28,7 +28,9 @@ app.add_middleware(
 
 class TranscribeRequest(BaseModel):
     video_path: str = Field(..., description="Absolute path to video file")
-    output_dir: str | None = Field(None, description="Directory for word_timestamps.txt")
+    output_dir: str | None = Field(
+        None, description="Directory for {video_stem}_word_timestamps.txt"
+    )
 
 
 class TranscribeResponse(BaseModel):

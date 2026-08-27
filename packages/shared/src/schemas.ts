@@ -1,4 +1,4 @@
-import type { Segment, Summary } from "./types";
+import type { HtmSegmentLabel, Segment, Summary } from "./types";
 
 /** Strip markdown fences and parse JSON from model output. */
 export function extractJsonFromText(raw: string): unknown {
@@ -324,6 +324,151 @@ export const SEGMENT_RESPONSE_JSON_SCHEMA = {
   },
   required: ["segments"],
 } as const;
+
+/** HTM-Align labeling pass: timestamps come from Whisper, Gemini fills titles only. */
+export const HTM_LABELING_RESPONSE_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    segments: {
+      type: "array",
+      description:
+        "One label object per pre-segmented speech phrase; same order and count as the prompt list.",
+      items: {
+        type: "object",
+        properties: {
+          Title: {
+            type: "string",
+            description: "Short active phrase title (under 8 words).",
+          },
+          Description: {
+            type: "string",
+            description: "One sentence for the spoken phrase and visible action.",
+          },
+        },
+        required: ["Title", "Description"],
+      },
+    },
+  },
+  required: ["segments"],
+} as const;
+
+/** HTM-Align phrase grouping pass: partition Whisper phrase indices into alignable sentences. */
+export const HTM_PHRASE_GROUPING_RESPONSE_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    groups: {
+      type: "array",
+      description:
+        "Partition of phrase indices 0..N-1 into alignable sentences; each inner array uses contiguous ascending indices.",
+      items: {
+        type: "array",
+        items: { type: "integer" },
+      },
+    },
+  },
+  required: ["groups"],
+} as const;
+
+export function validatePhraseGroups(
+  phraseCount: number,
+  groups: number[][]
+): number[][] {
+  if (phraseCount === 0) {
+    return [];
+  }
+  if (!groups.length) {
+    throw new Error("Phrase groups must not be empty");
+  }
+
+  const flat = groups.flat();
+  if (flat.length !== phraseCount) {
+    throw new Error(
+      `Phrase groups must cover ${phraseCount} indices, got ${flat.length}`
+    );
+  }
+
+  const sorted = [...flat].sort((left, right) => left - right);
+  for (let index = 0; index < phraseCount; index += 1) {
+    if (sorted[index] !== index) {
+      throw new Error(
+        `Phrase groups must include each index 0..${phraseCount - 1} exactly once`
+      );
+    }
+  }
+
+  for (const group of groups) {
+    if (!group.length) {
+      throw new Error("Phrase groups must not contain empty arrays");
+    }
+    for (let index = 1; index < group.length; index += 1) {
+      if (group[index] !== group[index - 1] + 1) {
+        throw new Error("Phrase group indices must be contiguous and ascending");
+      }
+    }
+  }
+
+  return groups;
+}
+
+export function parseHtmPhraseGroupsJson(
+  raw: string,
+  phraseCount: number
+): number[][] {
+  const parsed = extractJsonFromText(raw);
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error("Phrase grouping response must be a JSON object");
+  }
+
+  const record = parsed as Record<string, unknown>;
+  const groups = record.groups;
+  if (!Array.isArray(groups)) {
+    throw new Error('Phrase grouping response missing "groups" array');
+  }
+
+  const normalized: number[][] = [];
+  for (const group of groups) {
+    if (!Array.isArray(group)) {
+      throw new Error("Each phrase group must be an array of integers");
+    }
+    normalized.push(
+      group.map((value) => {
+        if (typeof value !== "number" || !Number.isInteger(value)) {
+          throw new Error("Phrase group indices must be integers");
+        }
+        return value;
+      })
+    );
+  }
+
+  return validatePhraseGroups(phraseCount, normalized);
+}
+
+export function parseHtmLabelsJson(raw: string): HtmSegmentLabel[] {
+  const parsed = extractJsonFromText(raw);
+  const list = unwrapSegmentList(parsed);
+  const labels: HtmSegmentLabel[] = [];
+
+  for (const item of list) {
+    if (typeof item !== "object" || item === null) {
+      continue;
+    }
+    const record = item as Record<string, unknown>;
+    const title = pickString(record, ["Title", "title"]);
+    const description = pickString(record, ["Description", "description"]);
+    if (!title || !description) {
+      continue;
+    }
+    labels.push({ Title: title, Description: description });
+  }
+
+  if (labels.length === 0) {
+    const preview = raw.trim().slice(0, 400);
+    throw new Error(
+      `Gemini returned invalid HTM label JSON. Expected Title and Description per segment. Preview: ${preview}`
+    );
+  }
+  return labels;
+}
 
 export const SUMMARY_RESPONSE_JSON_SCHEMA = {
   type: "object",

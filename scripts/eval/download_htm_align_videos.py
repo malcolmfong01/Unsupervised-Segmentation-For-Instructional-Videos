@@ -12,6 +12,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_VIDEO_DIR = REPO_ROOT / "data" / "htm_align" / "videos"
 DEFAULT_LIST = REPO_ROOT / "data" / "htm_align" / "splits" / "full_80.txt"
+MIN_VALID_BYTES = 1_000_000
+YTDLP_FORMAT = "bv*+ba/b"
 
 
 def load_video_ids(path: Path, limit: int | None) -> list[str]:
@@ -23,23 +25,44 @@ def load_video_ids(path: Path, limit: int | None) -> list[str]:
     return ids[:limit] if limit else ids
 
 
-def download_video(video_id: str, output_dir: Path, yt_dlp_cmd: list[str]) -> Path:
+def is_valid_download(target: Path) -> bool:
+    if not target.is_file():
+        return False
+    return target.stat().st_size >= MIN_VALID_BYTES
+
+
+def download_video(
+    video_id: str,
+    output_dir: Path,
+    yt_dlp_cmd: list[str],
+    *,
+    force: bool = False,
+) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / f"{video_id}.mp4"
-    if target.exists():
-        return target
+    if target.exists() and not force:
+        if is_valid_download(target):
+            return target
+        target.unlink()
 
     url = f"https://www.youtube.com/watch?v={video_id}"
     cmd = [
         *yt_dlp_cmd,
         "-f",
-        "mp4/best",
+        YTDLP_FORMAT,
+        "--merge-output-format",
+        "mp4",
         "-o",
         str(target),
         "--no-playlist",
         url,
     ]
     subprocess.run(cmd, check=True)
+
+    if not is_valid_download(target):
+        raise RuntimeError(
+            f"Downloaded file looks too small ({target.stat().st_size} bytes): {target}"
+        )
     return target
 
 
@@ -49,6 +72,11 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_VIDEO_DIR)
     parser.add_argument("--limit", type=int, help="Download only the first N IDs (smoke test)")
     parser.add_argument("--video-id", action="append", dest="video_ids", help="Explicit YouTube ID")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-download even if a file already exists",
+    )
     args = parser.parse_args()
 
     yt_dlp = shutil.which("yt-dlp")
@@ -69,9 +97,14 @@ def main() -> int:
 
     for video_id in video_ids:
         try:
-            path = download_video(video_id, args.output_dir, yt_dlp_cmd)
+            path = download_video(
+                video_id,
+                args.output_dir,
+                yt_dlp_cmd,
+                force=args.force,
+            )
             print(f"OK {video_id} -> {path}")
-        except subprocess.CalledProcessError as exc:
+        except (subprocess.CalledProcessError, RuntimeError) as exc:
             failures.append(video_id)
             print(f"FAIL {video_id}: {exc}", file=sys.stderr)
 

@@ -1,6 +1,6 @@
 # HTM-Align evaluation data
 
-Annotations and splits for Tier B evaluation.
+Ground truth and video splits for HTM-Align benchmarking.
 
 ## Layout
 
@@ -9,9 +9,8 @@ data/htm_align/
 ├── htm_align.json          # Raw Oxford annotations (80 videos)
 ├── gt/                     # Per-video GT JSON (alignable sentences only)
 ├── splits/
-│   ├── full_80.txt         # All video IDs
-│   ├── subset_30.txt       # Placeholder until prof confirms subset
-│   └── smoke_test.txt      # 2-video smoke test list
+│   ├── full_80.txt         # All 80 video IDs
+│   └── sample_30_seed42.txt  # Random 30-video sample (seed=42)
 └── videos/                 # Downloaded MP4s (gitignored)
 ```
 
@@ -19,8 +18,8 @@ data/htm_align/
 
 ```bash
 python3 scripts/eval/convert_htm_align_gt.py
-python3 scripts/eval/download_htm_align_videos.py --limit 2   # smoke test
-python3 scripts/eval/download_htm_align_videos.py             # all 80 (slow)
+python3 scripts/eval/download_htm_align_videos.py \
+  --video-list data/htm_align/splits/sample_30_seed42.txt
 ```
 
 ## GT format

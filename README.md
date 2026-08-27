@@ -200,64 +200,31 @@ WHISPER_COMPUTE_TYPE=int8
 
 ---
 
-## Evaluation (Tier A + B)
+## HTM-Align evaluation
 
-Automated scripts live under `scripts/`. See [NEXT.md](NEXT.md) for the full roadmap.
+Scripts live under `scripts/eval/`. Metrics: **R@1** (predicted start inside GT step) and **IoU** @ 0.1 / 0.3 / 0.5.
 
-**Prerequisites:** `./scripts/run-all.sh` running, `GEMINI_API_KEY` set, `pip install scipy yt-dlp`.
-
-### Tier A — 10 local benchmark videos
-
-```bash
-python3 scripts/eval/batch_segment.py \
-  --manifest data/eval/tier_a/manifest.json \
-  --output-dir results/tier_a/predictions \
-  --archive-timestamps --skip-existing
-
-python3 scripts/eval/evaluate_segments.py \
-  --predictions results/tier_a/predictions \
-  --manifest data/eval/tier_a/manifest.json \
-  --mode count \
-  --output results/tier_a
-```
-
-Temporal check on `making-coffee.mp4`:
-
-```bash
-python3 scripts/eval/evaluate_segments.py \
-  --predictions results/tier_a/predictions/making-coffee_segments.json \
-  --ground-truth-file data/eval/tier_a/making-coffee_gt.json \
-  --mode full \
-  --output results/tier_a/making-coffee
-```
-
-### Tier B — HTM-Align
+**Prerequisites:** `./scripts/run-all.sh` running, `SEGMENTATION_PROFILE=htm-align` in `apps/web/.env.local`, `pip install scipy yt-dlp`.
 
 ```bash
 python3 scripts/eval/convert_htm_align_gt.py
-python3 scripts/eval/download_htm_align_videos.py --limit 2   # smoke test
+python3 scripts/eval/download_htm_align_videos.py \
+  --video-list data/htm_align/splits/sample_30_seed42.txt
+
 python3 scripts/eval/batch_segment.py \
-  --video-list data/htm_align/splits/smoke_test.txt \
-  --source-dir data/htm_align/videos \
-  --output-dir results/htm_align/predictions \
-  --archive-timestamps --skip-existing
+  --video-list data/htm_align/splits/sample_30_seed42.txt \
+  --skip-transcribe --skip-existing
 
-python3 scripts/eval/evaluate_segments.py \
-  --predictions results/htm_align/predictions \
-  --ground-truth data/htm_align/gt \
-  --video-list data/htm_align/splits/full_80.txt \
-  --mode full \
-  --output results/htm_align
+# Timestamp-only rebuild (no Gemini):
+# npx tsx scripts/eval/build_whisper_predictions.mjs \
+#   --video-list data/htm_align/splits/sample_30_seed42.txt
+
+python3 scripts/eval/evaluate_segments.py
 ```
 
-Comparison table template: `results/htm_align/comparison.md`.
+Outputs: `results/htm_align/metrics.csv`, `summary.json`, `report.md`.
 
-### CrossTask (stretch)
-
-```bash
-python3 scripts/eval/convert_crosstask_gt.py
-# Download videos separately, then batch + evaluate with data/crosstask/gt/
-```
+The default split is a random 30-video sample (`data/htm_align/splits/sample_30_seed42.txt`) from `full_80.txt`. Use `--video-list data/htm_align/splits/full_80.txt` for all 80.
 
 ---
 
@@ -268,7 +235,6 @@ apps/web/                 Next.js UI + API
 services/transcription/   Python: FFmpeg + faster-whisper
 packages/shared/          Shared prompts & JSON helpers
 storage/uploads/          Uploaded videos & outputs (gitignored)
-data/eval/                Tier A manifest + GT
 data/htm_align/           HTM-Align GT + splits
 data/crosstask/           CrossTask GT (stretch)
 results/                  Eval metrics (gitignored outputs)

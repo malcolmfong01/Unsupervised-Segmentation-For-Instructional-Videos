@@ -1,7 +1,13 @@
-import type { SegmentGranularity } from "@unsupervised-segmentation/shared";
+import {
+  resolveSegmentationSettings,
+  type SegmentGranularity,
+  type SegmentationProfile,
+  SEGMENTATION_PROFILE_ENV,
+  SEGMENT_GRANULARITY_ENV,
+} from "@unsupervised-segmentation/shared";
 import path from "path";
 
-export type { SegmentGranularity };
+export type { SegmentGranularity, SegmentationProfile };
 
 const REPO_ROOT = path.resolve(process.cwd(), "../..");
 
@@ -48,18 +54,30 @@ export function getGeminiTemperature(): number {
   return Number.isFinite(value) ? value : 0.4;
 }
 
-/** How aggressively to split instructional steps (see packages/shared prompts). */
+/** Single source of truth: instructional (app) vs htm-align (benchmark). */
+export function getSegmentationSettings() {
+  return resolveSegmentationSettings({
+    segmentationProfile: process.env[SEGMENTATION_PROFILE_ENV],
+    segmentGranularity: process.env[SEGMENT_GRANULARITY_ENV],
+  });
+}
+
+export function getSegmentationProfile(): SegmentationProfile {
+  return getSegmentationSettings().profile;
+}
+
+/** Only used when profile is instructional. */
 export function getSegmentGranularity(): SegmentGranularity {
-  const value = process.env.SEGMENT_GRANULARITY?.trim().toLowerCase();
-  return value === "fine" ? "fine" : "balanced";
+  return getSegmentationSettings().granularity;
 }
 
 export function getGeminiGenerationConfig() {
+  const profile = getSegmentationProfile();
   return {
     temperature: getGeminiTemperature(),
     topP: 0.95,
     topK: 40,
-    maxOutputTokens: 8192,
+    maxOutputTokens: profile === "htm-align" ? 16384 : 8192,
     responseMimeType: "application/json" as const,
   };
 }
