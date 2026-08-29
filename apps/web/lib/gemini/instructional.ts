@@ -4,23 +4,16 @@ import {
   attachTranscriptionToSegments,
   parseSegmentsJson,
   parseSummaryJson,
-  parseWordTimestamps,
   SEGMENT_RESPONSE_JSON_SCHEMA,
   segmentationPrompt,
   SUMMARY_RESPONSE_JSON_SCHEMA,
   summaryPrompt,
   type Segment,
   type Summary,
-  type WordEntry,
 } from "@unsupervised-segmentation/shared";
 import { getGeminiModel, getSegmentationSettings, getUploadDir } from "../config";
-import { getClient, resolveMimeType, uploadVideo } from "./client";
+import { getClient, readWordEntries, resolveMimeType, uploadVideo } from "./client";
 import { streamWithSchemaFallback, videoAndTextParts } from "./stream";
-
-async function readWordEntries(wordTimestampsPath: string): Promise<WordEntry[]> {
-  const wordContent = await fs.readFile(wordTimestampsPath, "utf-8");
-  return parseWordTimestamps(wordContent);
-}
 
 export async function generateInstructionalSegmentsRaw(
   client: ReturnType<typeof getClient>,

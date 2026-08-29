@@ -5,7 +5,6 @@ import {
   applyGeminiPhraseGroups,
   buildWhisperAnchoredSegments,
   coalesceShortAlignableSentences,
-  expandPhraseEndsToAlignableSpans,
   groupWordsIntoPhrases,
   mergeToAlignableSentences,
 } from "../../packages/shared/src/transcription.ts";
@@ -55,12 +54,12 @@ const clauseWords = [
   { start: 5.4, end: 5.8, word: "well." },
 ];
 const clausePhrases = groupWordsIntoPhrases(clauseWords, { profile: "htm-align" });
-if (clausePhrases.length !== 2) {
-  console.error("Expected comma clause to stay in one alignable sentence, got", clausePhrases);
+if (clausePhrases.length !== 1) {
+  console.error("Expected short adjacent phrases to coalesce into one, got", clausePhrases);
   process.exit(1);
 }
-if (!clausePhrases[0].text.includes("cumin.")) {
-  console.error("Unexpected merged clause phrase:", clausePhrases[0].text);
+if (!clausePhrases[0].text.includes("cumin.") || !clausePhrases[0].text.includes("Stir")) {
+  console.error("Expected coalesced phrase to contain both clauses:", clausePhrases[0].text);
   process.exit(1);
 }
 
@@ -104,22 +103,6 @@ if (coalesced.length !== 2) {
   process.exit(1);
 }
 
-const spanInputs = [
-  { start: 0.0, end: 2.0, text: "Now add" },
-  { start: 2.0, end: 4.0, text: "the garlic" },
-  { start: 4.0, end: 6.0, text: "and stir" },
-  { start: 10.0, end: 12.0, text: "Next step." },
-];
-const expanded = expandPhraseEndsToAlignableSpans(spanInputs);
-if (expanded.length !== 4) {
-  console.error("Expected span expansion to keep phrase count, got", expanded);
-  process.exit(1);
-}
-if (expanded[0].end !== 6.0 || expanded[1].end !== 6.0 || expanded[2].end !== 6.0) {
-  console.error("Expected first group to share alignable end:", expanded);
-  process.exit(1);
-}
-
 const geminiGrouped = applyGeminiPhraseGroups(
   [
     { start: 0, end: 3, text: "Add garlic" },
@@ -131,8 +114,8 @@ const geminiGrouped = applyGeminiPhraseGroups(
     [2],
   ])
 );
-if (geminiGrouped.length < 3) {
-  console.error("Expected Gemini groups to retain starts and widen ends:", geminiGrouped);
+if (geminiGrouped.length !== 2) {
+  console.error("Expected Gemini groups to produce one merged span per group:", geminiGrouped);
   process.exit(1);
 }
 

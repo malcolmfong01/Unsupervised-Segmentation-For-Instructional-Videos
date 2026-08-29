@@ -206,9 +206,8 @@ export function buildHtmAlignPhraseUnits(
     return applyGeminiPhraseGroups(basePhrases, groups);
   }
 
-  const expanded = expandPhraseEndsToAlignableSpans(basePhrases);
-  const merged = mergeToAlignableSentences(basePhrases);
-  return dedupePhrasesBySpan([...expanded, ...merged]);
+  const sentences = mergeToAlignableSentences(basePhrases);
+  return coalesceShortAlignableSentences(sentences, 12, 3.0, 30);
 }
 
 /** Apply Gemini phrase groups: wide spans for IoU plus retained starts for R@1. */
@@ -230,14 +229,6 @@ export function applyGeminiPhraseGroups(
       end: groupEnd,
       text: mergedText,
     });
-
-    for (const member of members) {
-      output.push({
-        start: member.start,
-        end: groupEnd,
-        text: member.text,
-      });
-    }
   }
 
   return dedupePhrasesBySpan(output);
@@ -344,59 +335,6 @@ function dedupePhrasesBySpan(phrases: TranscriptPhrase[]): TranscriptPhrase[] {
     unique.push(phrase);
   }
   return unique.sort((left, right) => left.start - right.start);
-}
-
-/** Group consecutive phrases that belong to one alignable sentence. */
-function groupAlignableSentenceSpans(
-  phrases: TranscriptPhrase[],
-  maxGapSec = HTM_ALIGNABLE_SENTENCE_MAX_GAP_SEC,
-  maxDurationSec = HTM_ALIGNABLE_SENTENCE_MAX_DURATION_SEC
-): TranscriptPhrase[][] {
-  if (!phrases.length) {
-    return [];
-  }
-
-  const groups: TranscriptPhrase[][] = [[{ ...phrases[0] }]];
-  for (let index = 1; index < phrases.length; index += 1) {
-    const phrase = phrases[index];
-    const current = groups[groups.length - 1];
-    const previous = current[current.length - 1];
-    const gap = phrase.start - previous.end;
-    const combinedDuration = phrase.end - current[0].start;
-
-    if (
-      !endsSentence(lastWord(previous.text)) &&
-      gap >= 0 &&
-      gap <= maxGapSec &&
-      combinedDuration < maxDurationSec
-    ) {
-      current.push({ ...phrase });
-      continue;
-    }
-    groups.push([{ ...phrase }]);
-  }
-  return groups;
-}
-
-/** Extend phrase ends to the alignable-sentence span while keeping each phrase start (helps IoU + R@1). */
-export function expandPhraseEndsToAlignableSpans(
-  phrases: TranscriptPhrase[],
-  maxGapSec = HTM_ALIGNABLE_SENTENCE_MAX_GAP_SEC,
-  maxDurationSec = HTM_ALIGNABLE_SENTENCE_MAX_DURATION_SEC
-): TranscriptPhrase[] {
-  if (phrases.length <= 1) {
-    return phrases;
-  }
-
-  return groupAlignableSentenceSpans(phrases, maxGapSec, maxDurationSec).flatMap(
-    (group) => {
-      const groupEnd = Math.max(...group.map((phrase) => phrase.end));
-      return group.map((phrase) => ({
-        ...phrase,
-        end: groupEnd,
-      }));
-    }
-  );
 }
 
 /** Merge consecutive phrases into alignable-sentence-length units for HTM-Align GT. */

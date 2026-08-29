@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { GoogleGenAI } from "@google/genai";
+import { parseWordTimestamps, type WordEntry } from "@unsupervised-segmentation/shared";
 import { getUploadDir } from "../config";
 
 const FILE_POLL_MS = 1000;
@@ -77,4 +78,9 @@ export async function resolveWordTimestampsPath(
     await fs.access(legacyPath);
     return legacyPath;
   }
+}
+
+export async function readWordEntries(wordTimestampsPath: string): Promise<WordEntry[]> {
+  const wordContent = await fs.readFile(wordTimestampsPath, "utf-8");
+  return parseWordTimestamps(wordContent);
 }

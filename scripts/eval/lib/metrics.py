@@ -133,10 +133,6 @@ def aggregate_results(
         if values:
             summary[f"avg_{key}"] = sum(values) / len(values)
 
-    if any("r1" in row for row in rows):
-        r1_values = [row["r1"] for row in rows if "r1" in row]
-        summary["avg_r1"] = sum(r1_values) / len(r1_values)
-
     return summary
 
 

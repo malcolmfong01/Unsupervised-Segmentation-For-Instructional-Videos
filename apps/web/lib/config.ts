@@ -1,13 +1,12 @@
 import {
   resolveSegmentationSettings,
-  type SegmentGranularity,
   type SegmentationProfile,
   SEGMENTATION_PROFILE_ENV,
   SEGMENT_GRANULARITY_ENV,
 } from "@unsupervised-segmentation/shared";
 import path from "path";
 
-export type { SegmentGranularity, SegmentationProfile };
+export type { SegmentationProfile };
 
 const REPO_ROOT = path.resolve(process.cwd(), "../..");
 
@@ -64,11 +63,6 @@ export function getSegmentationSettings() {
 
 export function getSegmentationProfile(): SegmentationProfile {
   return getSegmentationSettings().profile;
-}
-
-/** Only used when profile is instructional. */
-export function getSegmentGranularity(): SegmentGranularity {
-  return getSegmentationSettings().granularity;
 }
 
 export function getGeminiGenerationConfig() {

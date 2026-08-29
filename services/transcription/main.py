@@ -1,7 +1,10 @@
 """FastAPI service: FFmpeg + faster-whisper for word-level transcription."""
 
+from __future__ import annotations
+
 import os
 from pathlib import Path
+from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -28,7 +31,7 @@ app.add_middleware(
 
 class TranscribeRequest(BaseModel):
     video_path: str = Field(..., description="Absolute path to video file")
-    output_dir: str | None = Field(
+    output_dir: Optional[str] = Field(
         None, description="Directory for {video_stem}_word_timestamps.txt"
     )
 

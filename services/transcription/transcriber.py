@@ -1,5 +1,7 @@
 """Audio extraction and faster-whisper transcription with word-level timestamps."""
 
+from __future__ import annotations
+
 import os
 from pathlib import Path
 

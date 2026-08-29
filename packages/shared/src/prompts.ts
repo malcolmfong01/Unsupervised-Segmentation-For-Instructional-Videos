@@ -3,8 +3,6 @@ import type {
   SegmentationProfile,
 } from "./segmentation-config";
 
-export type { SegmentGranularity, SegmentationProfile };
-
 export interface SegmentationPromptOptions {
   profile?: SegmentationProfile;
   granularity?: SegmentGranularity;
@@ -165,15 +163,9 @@ function htmAlignPromptSections(transcriptHint?: string): string[] {
 }
 
 function resolveOptions(
-  options?: SegmentationPromptOptions | SegmentGranularity
+  options?: SegmentationPromptOptions
 ): Required<Pick<SegmentationPromptOptions, "profile" | "granularity">> &
   Pick<SegmentationPromptOptions, "transcriptHint"> {
-  if (typeof options === "string") {
-    return {
-      profile: "instructional",
-      granularity: options,
-    };
-  }
   return {
     profile: options?.profile ?? "instructional",
     granularity: options?.granularity ?? "balanced",
@@ -183,7 +175,7 @@ function resolveOptions(
 
 export function segmentationPrompt(
   videoName: string,
-  options?: SegmentationPromptOptions | SegmentGranularity
+  options?: SegmentationPromptOptions
 ): string {
   const { profile, granularity, transcriptHint } = resolveOptions(options);
   const sections =

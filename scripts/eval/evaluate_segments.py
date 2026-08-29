@@ -147,7 +147,7 @@ def run_ablation(args: argparse.Namespace) -> int:
             avg[key] = sum(m[key] for m in video_metrics) / n
 
         rows_by_mode.append((row_label, mode_name, description, avg))
-        print(f"Row {row_label} ({mode_name}, n={n}): R@1={avg['recall_at_1']:.3f} mIoU={avg['miou']:.3f}")
+        print(f"Row {row_label} ({mode_name}, n={n}): R@1={avg['r1']:.3f} mIoU={avg['mean_iou']:.3f}")
 
     if not rows_by_mode:
         print("No ablation data found.", file=sys.stderr)
@@ -159,8 +159,8 @@ def run_ablation(args: argparse.Namespace) -> int:
     for row_label, mode_name, description, avg in rows_by_mode:
         lines.append(
             f"{row_label:<4} {mode_name:<16} "
-            f"{avg['recall_at_1']:.3f} "
-            f"{avg['miou']:.3f} "
+            f"{avg['r1']:.3f} "
+            f"{avg['mean_iou']:.3f} "
             f"{avg.get('iou_at_0.1', 0):.3f}  "
             f"{avg.get('iou_at_0.3', 0):.3f}  "
             f"{avg.get('iou_at_0.5', 0):.3f}  "

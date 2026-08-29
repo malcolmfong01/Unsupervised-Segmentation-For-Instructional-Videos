@@ -19,7 +19,6 @@ import {
   parseHtmLabelsJson,
   parseHtmPhraseGroupsJson,
   parseSegmentsJson,
-  parseWordTimestamps,
   SEGMENT_RESPONSE_JSON_SCHEMA,
   segmentationPrompt,
   validatePhraseGroups,
@@ -29,16 +28,11 @@ import {
 } from "@unsupervised-segmentation/shared";
 import type { GoogleGenAI } from "@google/genai";
 import { getGeminiModel, getSegmentationSettings, getUploadDir } from "../config";
-import { getClient, resolveMimeType, uploadVideo } from "./client";
+import { getClient, readWordEntries, resolveMimeType, uploadVideo } from "./client";
 import { streamWithSchemaFallback, textOnlyParts, videoAndTextParts } from "./stream";
 
 const HTM_LABEL_BATCH_SIZE = 30;
 const HTM_GROUP_BATCH_SIZE = 80;
-
-async function readWordEntries(wordTimestampsPath: string): Promise<WordEntry[]> {
-  const wordContent = await fs.readFile(wordTimestampsPath, "utf-8");
-  return parseWordTimestamps(wordContent);
-}
 
 async function fetchGeminiPhraseGroupsChunk(
   client: GoogleGenAI,
@@ -239,16 +233,22 @@ export async function refineBoundaries(
   if (!fileUri) throw new Error("Uploaded file has no URI");
   const mimeType = resolveMimeType(uploaded);
 
-  const promptText = htmAlignBoundaryRefinementPrompt(videoName, segments);
-  const rawJson = await streamWithSchemaFallback(
-    client, model,
-    videoAndTextParts(fileUri, mimeType, promptText),
-    SEGMENT_RESPONSE_JSON_SCHEMA
-  );
-  const refined = parseSegmentsJson(rawJson);
-  if (refined.length !== segments.length) {
-    console.warn(`Refinement returned ${refined.length} segments (expected ${segments.length}), using original`);
-    return { segments, outputPath: path.join(getUploadDir(), `${videoName}_segments.json`) };
+  const refined: Segment[] = [];
+  for (let i = 0; i < segments.length; i += HTM_LABEL_BATCH_SIZE) {
+    const chunk = segments.slice(i, i + HTM_LABEL_BATCH_SIZE);
+    const promptText = htmAlignBoundaryRefinementPrompt(videoName, chunk);
+    const rawJson = await streamWithSchemaFallback(
+      client, model,
+      videoAndTextParts(fileUri, mimeType, promptText),
+      SEGMENT_RESPONSE_JSON_SCHEMA
+    );
+    const chunkRefined = parseSegmentsJson(rawJson);
+    if (chunkRefined.length !== chunk.length) {
+      console.warn(`Refinement chunk returned ${chunkRefined.length} (expected ${chunk.length}), using original`);
+      refined.push(...chunk);
+    } else {
+      refined.push(...chunkRefined);
+    }
   }
 
   const outputPath = path.join(getUploadDir(), `${videoName}_segments.json`);
