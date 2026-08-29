@@ -42,19 +42,6 @@ WHISPER_COMPUTE_TYPE=int8
 
 **Mac CPU too slow?** Set `WHISPER_MODEL=medium` and restart `./scripts/start-transcription.sh`.
 
----
-
-## Research pipeline (`scripts/`)
-
-| Component | Recommended | Notes |
-|-----------|-------------|-------|
-| Scene detection | PySceneDetect `content` | Not semantic “steps” |
-| Frame features | ResNet50 or CLIP | CLIP better semantics |
-| Clustering | KMeans + silhouette | `scripts/research/cluster_frames.py` |
-| Captions | BLIP base | BLIP-2 if quality matters |
-
----
-
 ## Full `.env` example
 
 See root [`.env.example`](../.env.example) and [`apps/web/.env.local.example`](../apps/web/.env.local.example).

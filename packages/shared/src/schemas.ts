@@ -204,32 +204,6 @@ function unwrapSegmentList(data: unknown): unknown[] {
   throw new Error("Response is not a JSON array of segments");
 }
 
-export function isSegmentArray(data: unknown): data is Segment[] {
-  return (
-    Array.isArray(data) &&
-    data.every(
-      (item) =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof (item as Segment).Title === "string" &&
-        typeof (item as Segment).Timestamps === "string" &&
-        typeof (item as Segment).Description === "string"
-    )
-  );
-}
-
-export function isSummary(data: unknown): data is Summary {
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    typeof (data as Summary).Title === "string" &&
-    typeof (data as Summary).Duration === "string" &&
-    typeof (data as Summary).Summary === "string" &&
-    Array.isArray((data as Summary).MainPoints) &&
-    Array.isArray((data as Summary).Keywords)
-  );
-}
-
 export function parseSegmentsJson(raw: string): Segment[] {
   const parsed = extractJsonFromText(raw);
   const list = unwrapSegmentList(parsed);

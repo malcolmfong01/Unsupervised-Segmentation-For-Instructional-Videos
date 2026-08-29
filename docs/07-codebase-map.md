@@ -14,7 +14,11 @@ Where the main production and shared code lives.
 | `app/api/status/route.ts` | Health check for transcription + Gemini config |
 | `app/api/uploads/[filename]/route.ts` | Serve uploaded media |
 | `hooks/useSystemStatus.ts` | Poll `/api/status` (15s + window focus refetch) |
-| `lib/gemini.ts` | Gemini upload, streaming JSON, segment/summary generation |
+| `lib/gemini/client.ts` | Gemini API client, video upload, file polling, word entries |
+| `lib/gemini/stream.ts` | Streaming JSON with schema fallback |
+| `lib/gemini/instructional.ts` | Instructional profile segmentation + summary |
+| `lib/gemini/htm-align.ts` | HTM-Align pipeline: phrase grouping, labeling, boundary refinement |
+| `lib/gemini/index.ts` | Barrel re-exports |
 | `lib/transcription-client.ts` | HTTP client to transcription service |
 | `components/SystemStatus.tsx` | Service readiness panel |
 | `components/UploadForm.tsx` | File upload UI |
@@ -33,9 +37,13 @@ Where the main production and shared code lives.
 
 | Module | Role |
 |--------|------|
-| `types.ts` | Segment and summary TypeScript types |
-| `transcription.ts` | Parse word timestamps, attach speech to segments |
-| `prompts.ts` | Gemini segmentation and summary prompts |
+| `types.ts` | Segment, summary, and word-entry TypeScript types |
+| `segmentation-config.ts` | Profile/granularity config, env-var resolution |
+| `transcription.ts` | Parse word timestamps, phrase grouping, HTM-Align phrase units, speech merge |
+| `prompts.ts` | Gemini segmentation, summary, HTM-Align labeling/grouping/refinement prompts |
+| `schemas.ts` | JSON parsing/normalization for Gemini output, validation |
+| `stream.ts` | Gemini streaming response utilities |
+| `index.ts` | Barrel re-exports |
 
 ## Scripts (`scripts/`)
 
@@ -56,12 +64,17 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | Script | Role |
 |--------|------|
 | `batch_segment.py` | Sequential transcribe + `POST /api/segments` for a video list |
-| `evaluate_segments.py` | Count accuracy, R@1, mIoU, frame accuracy, edit score → `metrics.csv` / `summary.json` / `report.md` |
+| `evaluate_segments.py` | R@1, mIoU, IoU@k scoring + ablation table → `metrics.csv` / `summary.json` / `report.md` |
+| `lib/metrics.py` | Metric implementations: R@1, temporal IoU, Hungarian matching |
+| `lib/io.py` | Ground-truth and prediction file I/O |
+| `lib/common.py` | Shared constants and utilities |
+| `lib/reports.py` | Report formatting |
+| `run_ablation_all.sh` | Run all 5 ablation modes sequentially |
 | `convert_htm_align_gt.py` | Download + convert HTM-Align JSON to per-video GT |
 | `download_htm_align_videos.py` | Download HTM-Align videos via yt-dlp |
 | `convert_crosstask_gt.py` | Download + convert CrossTask annotations to GT JSON |
 
-### Research (`scripts/research/`)
+### Research (`scripts/research/`) — historical, not used by active pipeline
 
 | Script | Role |
 |--------|------|
@@ -74,8 +87,10 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 
 | Script | Role |
 |--------|------|
-| `validate_benchmark_schema.ts` | Validate benchmark result JSON schema |
+| `test_evaluate_segments.py` | Unit tests for evaluation metrics (R@1, IoU, Hungarian matching) |
 | `test_transcription_merge.mjs` | Transcription merge tests |
+| `test_transcription_phrases.mjs` | Phrase grouping and HTM-Align phrase unit tests |
+| `validate_benchmark_schema.ts` | Validate benchmark result JSON schema |
 
 ## Data and runtime
 
@@ -84,6 +99,6 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | `data/benchmark-videos/` | Benchmark `.mpg` sets (large files gitignored) |
 | `data/htm_align/` | HTM-Align annotations, GT, splits |
 | `data/crosstask/` | CrossTask GT (stretch) |
-| `results/` | Eval outputs (gitignored) |
+| `results/` | Eval outputs (predictions tracked; logs gitignored) |
 | `reference/` | Sample segment JSON, report, screenshots |
 | `storage/uploads/` | Runtime uploads and outputs (gitignored) |
