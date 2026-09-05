@@ -1,0 +1,18 @@
+{
+  "name": "Instructional Video Segmentation",
+  "install": "bash .cursor/install.sh",
+  "terminals": [
+    {
+      "name": "Transcription (8001)",
+      "command": "bash scripts/start-transcription.sh"
+    },
+    {
+      "name": "Web (3000)",
+      "command": "bash scripts/start-web.sh"
+    }
+  ],
+  "ports": [
+    { "name": "Web", "port": 3000 },
+    { "name": "Transcription", "port": 8001 }
+  ]
+}
