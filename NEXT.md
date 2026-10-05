@@ -2,9 +2,9 @@
 
 This document captures the planned evaluation work: where the project stands, what to build next, and how to compare against published baselines without re-implementing them.
 
-**Status (28 Aug 2026):** Eval is **HTM-Align only**. Default split: `data/htm_align/splits/sample_30_seed42.txt`. Latest n=30 scores (mixed 5 Gemini + 25 heuristic): R@1 **0.821**, mIoU **0.457**, IoU@0.5 **0.414**. Paper numbers: [results/htm_align/comparison.md](results/htm_align/comparison.md). Supervisor email draft: [docs/supervisor-checkin.md](docs/supervisor-checkin.md).
+**Status (15 Sep 2026):** Pipeline **E** is `n30.txt`: **n=30, R@1 0.654, [IoU@0.5](mailto:IoU@0.5) 0.537**, pred/GT 2.58 (`eval_e_n30/`). That 30 is a random 30 from the HTM-Align dataset. `sample_40.txt` is those 30 plus 10 additional videos (`eval_e_n40/`). Paper comparison: results/htm_align/comparison.md. Throwaway NSVA/TAN/CLIP-CP re-runs were deleted; cite published tables only.
 
-**Ablation pipeline ready (28 Aug 2026).** 5-mode ablation implemented: `vision-only` (A), `vision-text` (B), `heuristic` (C), `gemini-grouped` (D), `full-refined` (E). Batch script supports `--mode` flag. Pilot split: `data/htm_align/splits/pilot_10.txt`. Next step: run all 5 modes on pilot, generate ablation table with `evaluate_segments.py --ablation`. Using paid Gemini API key ($15 budget cap). See [docs/09-evaluation-pipeline.md](docs/09-evaluation-pipeline.md).
+**Ablation pipeline ready (28 Aug 2026).** 5-mode ablation implemented: `vision-only` (A), `vision-text` (B), `heuristic` (C), `gemini-grouped` (D), `full-refined` (E). Batch script supports `--mode` flag. Pilot split: `data/htm_align/splits/pilot_10.txt`. Next step: run all 5 modes on pilot, generate ablation table with `evaluate_segments.py --ablation`. Using paid Gemini API key ($15 budget cap). See [docs/08-evaluation-pipeline.md](docs/08-evaluation-pipeline.md).
 
 ---
 
@@ -14,28 +14,28 @@ This document captures the planned evaluation work: where the project stands, wh
 [1. Working system]  ──done──▶  [2. Evaluation setup]  ──next──▶  [3. Results + write-up]
 ```
 
-| Layer | Status | Notes |
-|-------|--------|-------|
-| **Working system** | Done | Next.js app, Whisper transcription, Gemini segments/summary, prompts, UI |
-| **Evaluation setup** | Done | `evaluate_segments.py`, `batch_segment.py`, Tier A manifest, HTM-Align GT |
+| Layer                | Status  | Notes                                                                            |
+| -------------------- | ------- | -------------------------------------------------------------------------------- |
+| **Working system**   | Done    | Next.js app, Whisper transcription, Gemini segments/summary, prompts, UI         |
+| **Evaluation setup** | Done    | `evaluate_segments.py`, `batch_segment.py`, Tier A manifest, HTM-Align GT        |
 | **Results + report** | Partial | Tier A batch + HTM-Align smoke test; full 80-video run pending prof confirmation |
 
 **You are between layers 2 and 3.** The eval harness exists; remaining work is full benchmark runs and the comparison write-up.
 
 ### Checklist
 
-| Item | Done? |
-|------|-------|
-| Upload → transcribe → segment workflow | Yes |
-| Web UI | Yes |
-| Benchmark videos on disk (`data/benchmark-videos/`, ~149) | Yes |
-| Saved example outputs (10 videos) | Yes |
-| Manual eval spreadsheet (`reference/benchmark-results/results-and-benchmarking.xlsx`) | Yes |
-| Automated eval script | **Yes** (`scripts/eval/evaluate_segments.py`) |
-| Ground truth beyond 1 coffee video | **Partial** (Tier A counts in manifest; HTM-Align GT wired) |
-| R@1 / temporal IoU metrics | **Yes** |
-| HTM-Align / CrossTask datasets | **GT yes** (videos: download scripts provided) |
-| Baseline paper reproduced | **No** (not required — see below) |
+| Item                                                                                         | Done?                                                       |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Upload → transcribe → segment workflow                                                       | Yes                                                         |
+| Web UI                                                                                       | Yes                                                         |
+| Benchmark videos on disk (`data/benchmark-videos/`, ~149)                                    | Yes                                                         |
+| Saved example outputs (10 videos)                                                            | Yes                                                         |
+| Manual eval spreadsheet (`legacy/reference/benchmark-results/results-and-benchmarking.xlsx`) | Yes (archive)                                               |
+| Automated eval script                                                                        | **Yes** (`scripts/eval/evaluate_segments.py`)               |
+| Ground truth beyond 1 coffee video                                                           | **Partial** (Tier A counts in manifest; HTM-Align GT wired) |
+| R@1 / temporal IoU metrics                                                                   | **Yes**                                                     |
+| HTM-Align / CrossTask datasets                                                               | **GT yes** (videos: download scripts provided)              |
+| Baseline paper reproduced                                                                    | **No** (not required — see below)                           |
 
 ---
 
@@ -58,10 +58,10 @@ To claim **“better than SOTA”** you still need:
 
 Example:
 
-| Method | HTM-Align Avg@R1 | Source |
-|--------|------------------|--------|
-| Mavroudi et al. | X.XX | Paper Table 2 |
-| Yours (Gemini + Whisper) | Y.YY | This work |
+| Method                   | HTM-Align Avg@R1 | Source        |
+| ------------------------ | ---------------- | ------------- |
+| Mavroudi et al.          | X.XX             | Paper Table 2 |
+| Yours (Gemini + Whisper) | Y.YY             | This work     |
 
 ### When you might need to re-run the baseline
 
@@ -71,7 +71,7 @@ Only if:
 - Reported numbers are on a different subset than yours.
 - The metric definition in the paper differs from your prof’s email (resolve which wins).
 
-Otherwise: *“We compare against published results under the same protocol; we did not re-run the baseline.”*
+Otherwise: _“We compare against published results under the same protocol; we did not re-run the baseline.”_
 
 ### Honesty about your method
 
@@ -109,13 +109,13 @@ Work **HTM-Align first**, then CrossTask / IoU subsets as discussed.
 
 ## Metrics reference
 
-| Metric | Use | Notes |
-|--------|-----|-------|
-| **R@1 (start-in-GT)** | Primary for HTM-Align | Prof Eval 1; matches email definition |
-| **Avg@R1** | Paper comparison | Implement exactly as baseline Tables 2/3 |
-| **Temporal IoU @ 0.1 / 0.3 / 0.5** | Secondary / Table 4 | Stronger than start-only R@1 |
-| **Segment count accuracy** | Supplementary only | Alan’s legacy metric; not sufficient alone |
-| **Latency / cost** | Optional | Practical advantage of your pipeline |
+| Metric                             | Use                   | Notes                                      |
+| ---------------------------------- | --------------------- | ------------------------------------------ |
+| **R@1 (start-in-GT)**              | Primary for HTM-Align | Prof Eval 1; matches email definition      |
+| **Avg@R1**                         | Paper comparison      | Implement exactly as baseline Tables 2/3   |
+| **Temporal IoU @ 0.1 / 0.3 / 0.5** | Secondary / Table 4   | Stronger than start-only R@1               |
+| **Segment count accuracy**         | Supplementary only    | Alan’s legacy metric; not sufficient alone |
+| **Latency / cost**                 | Optional              | Practical advantage of your pipeline       |
 
 ### Matching predicted ↔ ground truth (for IoU)
 
@@ -129,7 +129,7 @@ Work **HTM-Align first**, then CrossTask / IoU subsets as discussed.
 
 Alan’s production pipeline (Flask + Gemini + Whisper) matches yours in spirit. **Legacy has no automated eval script either.**
 
-His approach (`reference/benchmark-results/results-and-benchmarking.xlsx`):
+His approach (`legacy/reference/benchmark-results/results-and-benchmarking.xlsx`):
 
 1. **10 videos** (2 per domain: tire, coffee, CPR, jump-car, repot).
 2. Manually list expected steps per video.
@@ -200,22 +200,22 @@ Tier A can be done first; Tier B uses the same eval script with stronger metrics
 
 ## Suggested timeline
 
-| Week | Focus |
-|------|-------|
-| 1–2 | Pick baseline paper; download HTM-Align; document metric definitions |
-| 3–4 | Implement `evaluate_segments.py` + batch runner |
-| 5 | Sanity-check metrics on 1–2 videos manually |
-| 6–7 | Batch-run your pipeline on HTM-Align (30 videos first) |
-| 8 | Results table vs paper; error analysis |
-| 9+ | CrossTask subset / IoU R@50 / Alayrac supplementary |
+| Week | Focus                                                                |
+| ---- | -------------------------------------------------------------------- |
+| 1–2  | Pick baseline paper; download HTM-Align; document metric definitions |
+| 3–4  | Implement `evaluate_segments.py` + batch runner                      |
+| 5    | Sanity-check metrics on 1–2 videos manually                          |
+| 6–7  | Batch-run your pipeline on HTM-Align (30 videos first)               |
+| 8    | Results table vs paper; error analysis                               |
+| 9+   | CrossTask subset / IoU R@50 / Alayrac supplementary                  |
 
 ---
 
 ## Deliverables
 
-1. **`scripts/eval/evaluate_segments.py`** — metrics from predictions + GT.
-2. **`scripts/eval/batch_segment.py`** — batch inference.
-3. **`results/htm_align/`** — predictions, `metrics.csv`, `summary.json`.
+1. `scripts/eval/evaluate_segments.py` — metrics from predictions + GT.
+2. `scripts/eval/batch_segment.py` — batch inference.
+3. `results/htm_align/` — predictions, `metrics.csv`, `summary.json`.
 4. **Report tables** — baseline (paper) vs yours on HTM-Align.
 5. **Error analysis** — failure modes (too many segments, start offset, merged steps).
 

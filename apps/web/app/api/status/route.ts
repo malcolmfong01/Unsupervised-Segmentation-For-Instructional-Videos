@@ -44,7 +44,7 @@ export async function GET() {
     },
     gemini: {
       ok: geminiConfigured,
-      model: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+      model: process.env.GEMINI_MODEL ?? "gemini-3.6-flash",
       error: geminiConfigured
         ? null
         : "Set GEMINI_API_KEY in apps/web/.env.local (free key from Google AI Studio)",

@@ -26,7 +26,8 @@ flowchart TB
 ```mermaid
 flowchart TB
   subgraph web [apps/web - Next.js]
-    Page[Upload page]
+    Page[Homepage recorded demo]
+    Lab["/lab live upload"]
     API_status["GET /api/status"]
     API_up["POST /api/upload"]
     API_proc["POST /api/process"]
@@ -43,8 +44,9 @@ flowchart TB
     Gemini[Gemini File API]
   end
 
-  Page --> API_up
-  Page --> API_status
+  Lab --> API_up
+  Lab --> API_status
+  Lab --> API_proc
   API_up --> FF
   API_up --> trans
   trans --> Storage[(storage/uploads)]

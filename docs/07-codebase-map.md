@@ -6,7 +6,8 @@ Where the main production and shared code lives.
 
 | Path | Role |
 |------|------|
-| `app/page.tsx` | Main upload and results page |
+| `app/page.tsx` | Recorded Paniaram pipeline-E exhibit (no live Gemini) |
+| `app/lab/page.tsx` | Live upload + instructional Generate |
 | `app/api/upload/route.ts` | Upload, mpg transcode, trigger transcription |
 | `app/api/process/route.ts` | Combined Gemini segments + summary (web UI) |
 | `app/api/segments/route.ts` | Gemini segmentation + Whisper merge (standalone / eval) |
@@ -14,16 +15,20 @@ Where the main production and shared code lives.
 | `app/api/status/route.ts` | Health check for transcription + Gemini config |
 | `app/api/uploads/[filename]/route.ts` | Serve uploaded media |
 | `hooks/useSystemStatus.ts` | Poll `/api/status` (15s + window focus refetch) |
+| `hooks/useSpanPlayback.ts` | Play a chapter start→end on the HTML5 player |
+| `lib/demo/` | Canned Paniaram segments + Whisper words |
 | `lib/gemini/client.ts` | Gemini API client, video upload, file polling, word entries |
 | `lib/gemini/stream.ts` | Streaming JSON with schema fallback |
 | `lib/gemini/instructional.ts` | Instructional profile segmentation + summary |
 | `lib/gemini/htm-align.ts` | HTM-Align pipeline: phrase grouping, labeling, boundary refinement |
 | `lib/gemini/index.ts` | Barrel re-exports |
 | `lib/transcription-client.ts` | HTTP client to transcription service |
-| `components/SystemStatus.tsx` | Service readiness panel |
+| `components/SystemStatus.tsx` | Service readiness panel (`/lab`) |
 | `components/UploadForm.tsx` | File upload UI |
+| `components/DemoExhibit.tsx` | Canned homepage walkthrough |
+| `components/PipelineStageCard.tsx` | Pipeline stage summary + expand |
 | `components/VideoProcessor.tsx` | Generate results + segment/summary tabs |
-| `components/SegmentTable.tsx` | Chapter table |
+| `components/SegmentTable.tsx` | Clickable chapter table (plays start→end) |
 | `components/SummaryCard.tsx` | Summary display |
 
 ## Transcription service (`services/transcription`)
@@ -100,5 +105,5 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | `data/htm_align/` | HTM-Align annotations, GT, splits |
 | `data/crosstask/` | CrossTask GT (stretch) |
 | `results/` | Eval outputs (predictions tracked; logs gitignored) |
-| `reference/` | Sample segment JSON, report, screenshots |
+| `legacy/` | Gitignored archive (Alan Flask app + old `reference/` kit) |
 | `storage/uploads/` | Runtime uploads and outputs (gitignored) |

@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Instructional Video Segmentator",
   description:
-    "Upload instructional videos, transcribe locally, and generate segments and summaries.",
+    "Recorded chaptering demo for instructional videos. Live generate is at /lab.",
 };
 
 export default function RootLayout({

@@ -10,7 +10,10 @@ data/htm_align/
 ├── gt/                     # Per-video GT JSON (alignable sentences only)
 ├── splits/
 │   ├── full_80.txt         # All 80 video IDs
-│   └── sample_30_seed42.txt  # Random 30-video sample (seed=42)
+│   ├── n30.txt             # Random 30 from full_80
+│   ├── extra_10.txt        # 10 additional videos
+│   ├── sample_40.txt       # n30 plus those 10 additional
+│   └── pilot_10.txt        # 10-video ablation pilot
 └── videos/                 # Downloaded MP4s (gitignored)
 ```
 
@@ -19,7 +22,7 @@ data/htm_align/
 ```bash
 python3 scripts/eval/convert_htm_align_gt.py
 python3 scripts/eval/download_htm_align_videos.py \
-  --video-list data/htm_align/splits/sample_30_seed42.txt
+  --video-list data/htm_align/splits/n30.txt
 ```
 
 ## GT format
@@ -27,7 +30,11 @@ python3 scripts/eval/download_htm_align_videos.py \
 Each `gt/{video_id}.json` entry:
 
 ```json
-{ "start": 10.739, "end": 17.535, "label": "add extra virgin olive oil and garlic" }
+{
+  "start": 10.739,
+  "end": 17.535,
+  "label": "add extra virgin olive oil and garlic"
+}
 ```
 
 Only alignable sentences (`alignable == 1` in the raw JSON) are included.

@@ -31,11 +31,15 @@ Or: `npm run setup`, `npm run start`.
 
 Set `SEGMENTATION_PROFILE=htm-align` in `apps/web/.env.local` before batch segmentation.
 
+Pipeline E headline (random 30):
+
 ```bash
-python3 scripts/eval/evaluate_segments.py
+python3 scripts/eval/evaluate_segments.py \
+  --video-list data/htm_align/splits/n30.txt \
+  --output results/htm_align/eval_e_n30
 ```
 
-See [README.md](../README.md#htm-align-evaluation) for the full workflow.
+See [SETUP.md](../SETUP.md#htm-align-evaluation) for the full workflow.
 
 ## Research (`research/`)
 

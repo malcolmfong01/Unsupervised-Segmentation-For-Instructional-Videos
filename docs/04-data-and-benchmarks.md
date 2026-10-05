@@ -35,33 +35,9 @@ Example (content-based):
 
 Timestamps use `MM:SS` ranges with human-readable labels.
 
-## Reference materials (`reference/`)
+Alan’s July 2025 10-video kit (Flask screenshots, count-accuracy xlsx, old report) is in gitignored `legacy/reference/`. It is not loaded at runtime.
 
-```
-reference/
-├── screenshots/                    # UI and method figures (14 images)
-├── benchmark-results/
-│   ├── results-and-benchmarking.xlsx
-│   └── *_segments.json             # 10 saved Gemini+Whisper outputs
-└── submission/
-    ├── fyp-final-report.pdf
-    ├── fyp-final-report.docx
-    └── fyp-demo-video.mp4
-```
-
-### Benchmark segment JSON files
-
-Reference outputs for comparison (not loaded by app at runtime):
-
-| File | Domain |
-|------|--------|
-| `coffee_0003_segments.json`, `coffee_0004_segments.json` | Coffee |
-| `changing_tire_0001_segments.json`, `changing_tire_0002_segments.json` | Tire |
-| `cpr_0005_segments.json`, `cpr_0006_segments.json` | CPR |
-| `jump_car_0007_segments.json`, `jump_car_0008_segments.json` | Jump car |
-| `repot_0009_segments.json`, `repot_0010_segments.json` | Repot |
-
-## Segment JSON schema (benchmark example)
+## Segment JSON schema (product / eval predictions)
 
 ```json
 [

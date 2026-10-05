@@ -1,15 +1,14 @@
 /**
- * Smoke test: validate benchmark segment JSON matches expected schema.
+ * Smoke test: validate canned demo segment JSON matches the chapter schema.
  * Run: npx tsx scripts/test/validate_benchmark_schema.ts
  */
 import fs from "fs";
 import path from "path";
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
-const BENCHMARK_DIR = path.join(
+const DEMO_SEGMENTS = path.join(
   REPO_ROOT,
-  "reference",
-  "benchmark-results"
+  "apps/web/lib/demo/segments.json"
 );
 
 interface Segment {
@@ -30,28 +29,13 @@ function validateSegment(segment: Segment, index: number): string[] {
 }
 
 function main() {
-  const files = fs
-    .readdirSync(BENCHMARK_DIR)
-    .filter((f) => f.endsWith("_segments.json"));
-
-  let totalErrors = 0;
-  for (const file of files) {
-    const data = JSON.parse(
-      fs.readFileSync(path.join(BENCHMARK_DIR, file), "utf-8")
-    ) as Segment[];
-    const errors = data.flatMap((seg, i) => validateSegment(seg, i));
-    if (errors.length) {
-      console.error(`${file}:`, errors);
-      totalErrors += errors.length;
-    } else {
-      console.log(`OK: ${file} (${data.length} segments)`);
-    }
-  }
-
-  if (totalErrors > 0) {
+  const data = JSON.parse(fs.readFileSync(DEMO_SEGMENTS, "utf-8")) as Segment[];
+  const errors = data.flatMap((seg, i) => validateSegment(seg, i));
+  if (errors.length) {
+    console.error("apps/web/lib/demo/segments.json:", errors);
     process.exit(1);
   }
-  console.log(`All ${files.length} benchmark files valid.`);
+  console.log(`OK: demo segments.json (${data.length} segments)`);
 }
 
 main();

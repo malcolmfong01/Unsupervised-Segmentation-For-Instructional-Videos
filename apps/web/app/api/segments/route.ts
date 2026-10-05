@@ -15,7 +15,7 @@ import {
 import { getGeminiModel } from "@/lib/config";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 900;
 
 type SegmentMode = "heuristic" | "gemini-grouped" | "vision-only" | "vision-text" | "full-refined";
 

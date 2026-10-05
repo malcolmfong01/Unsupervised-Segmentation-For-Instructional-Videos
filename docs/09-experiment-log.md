@@ -10,13 +10,13 @@ Chronological record of evaluation runs, pipeline changes, and their impact on m
 
 **Problem:** High R@1 was inflated by quantity — more predicted segments meant more chances for a predicted start to land inside a GT interval. mIoU was suppressed by many unmatched predictions.
 
-| Row | Mode | n | R@1 | mIoU | IoU@0.5 |
-|-----|------|--:|----:|-----:|--------:|
-| A | vision-only | 10 | 0.326 | 0.264 | 0.232 |
-| B | vision-text | 10 | 0.209 | 0.202 | 0.184 |
-| C | heuristic | 10 | 0.839 | 0.470 | — |
-| D | gemini-grouped | 10 | 0.843 | 0.456 | 0.436 |
-| E | full-refined | 10 | 9/10 failed (JSON truncation) | — | — |
+| Row | Mode           | n   | R@1                           | mIoU  | [IoU@0.5](mailto:IoU@0.5) |
+| --- | -------------- | --- | ----------------------------- | ----- | ------------------------- |
+| A   | vision-only    | 10  | 0.326                         | 0.264 | 0.232                     |
+| B   | vision-text    | 10  | 0.209                         | 0.202 | 0.184                     |
+| C   | heuristic      | 10  | 0.839                         | 0.470 | —                         |
+| D   | gemini-grouped | 10  | 0.843                         | 0.456 | 0.436                     |
+| E   | full-refined   | 10  | 9/10 failed (JSON truncation) | —     | —                         |
 
 Row E failed because `refineBoundaries` sent all 100–200+ segments in a single Gemini call, exceeding token limits.
 
@@ -24,11 +24,9 @@ Row E failed because `refineBoundaries` sent all 100–200+ segments in a single
 
 **Changes made:**
 
-1. **`applyGeminiPhraseGroups`** (`packages/shared/src/transcription.ts`): Removed the `for (const member of members)` loop that emitted individual phrases alongside merged spans. Now only outputs merged group spans.
-
-2. **`buildHtmAlignPhraseUnits`** heuristic fallback: Changed from `dedupePhrasesBySpan([...expanded, ...merged])` to just `mergeToAlignableSentences(basePhrases)`. Removed the redundant `expandPhraseEndsToAlignableSpans` + dedup step.
-
-3. **`refineBoundaries`** (`apps/web/lib/gemini/htm-align.ts`): Batched into chunks of 30 (matching `HTM_LABEL_BATCH_SIZE`). Each chunk refined independently; if a chunk returns wrong count, falls back to original for that chunk.
+1. `applyGeminiPhraseGroups` (`packages/shared/src/transcription.ts`): Removed the `for (const member of members)` loop that emitted individual phrases alongside merged spans. Now only outputs merged group spans.
+2. `buildHtmAlignPhraseUnits` heuristic fallback: Changed from `dedupePhrasesBySpan([...expanded, ...merged])` to just `mergeToAlignableSentences(basePhrases)`. Removed the redundant `expandPhraseEndsToAlignableSpans` + dedup step.
+3. `refineBoundaries` (`apps/web/lib/gemini/htm-align.ts`): Batched into chunks of 30 (matching `HTM_LABEL_BATCH_SIZE`). Each chunk refined independently; if a chunk returns wrong count, falls back to original for that chunk.
 
 **Impact:** Predictions dropped from 34–241 to 19–70 segments per video.
 
@@ -36,17 +34,18 @@ Row E failed because `refineBoundaries` sent all 100–200+ segments in a single
 
 **Pipeline version:** Post-fix. Predictions: 19–70 segments per video.
 
-| Row | Mode | n | R@1 | mIoU | IoU@0.1 | IoU@0.3 | IoU@0.5 |
-|-----|------|--:|----:|-----:|--------:|--------:|--------:|
-| A | vision-only | 10 | 0.326 | 0.264 | 0.531 | 0.408 | 0.232 |
-| B | vision-text | 10 | 0.209 | 0.202 | 0.403 | 0.285 | 0.184 |
-| C | heuristic | 10 | 0.495 | 0.326 | 0.763 | 0.502 | 0.280 |
-| D | gemini-grouped | 7 | 0.515 | 0.388 | 0.843 | 0.614 | 0.365 |
-| E | full-refined | 8 | **0.621** | **0.388** | 0.772 | 0.570 | **0.389** |
+| Row | Mode           | n   | R@1       | mIoU      | [IoU@0.1](mailto:IoU@0.1) | [IoU@0.3](mailto:IoU@0.3) | [IoU@0.5](mailto:IoU@0.5) |
+| --- | -------------- | --- | --------- | --------- | ------------------------- | ------------------------- | ------------------------- |
+| A   | vision-only    | 10  | 0.326     | 0.264     | 0.531                     | 0.408                     | 0.232                     |
+| B   | vision-text    | 10  | 0.209     | 0.202     | 0.403                     | 0.285                     | 0.184                     |
+| C   | heuristic      | 10  | 0.495     | 0.326     | 0.763                     | 0.502                     | 0.280                     |
+| D   | gemini-grouped | 7   | 0.515     | 0.388     | 0.843                     | 0.614                     | 0.365                     |
+| E   | full-refined   | 8   | **0.621** | **0.388** | 0.772                     | 0.570                     | **0.389**                 |
 
 Row A/B unchanged (they don't use phrase units). Row D has n=7 and Row E has n=8 due to Gemini timeouts on free tier.
 
 **Key observations:**
+
 - R@1 dropped significantly for Rows C–E (honest metrics, no longer inflated by over-prediction).
 - Row E now works (batched refinement prevents JSON truncation).
 - Row E R@1=62.1% is the best result, approaching VINA's 66.5% — but not protocol-comparable (Row E uses ASR timestamps).
@@ -66,6 +65,16 @@ Post-experiment cleanup pass:
 
 ## Pending
 
-- [ ] Re-run n=30 sample (seed 42) with fixed pipeline
-- [ ] Complete Gemini grouping for remaining videos (free-tier 20 req/day limit)
-- [ ] Run full 80-video evaluation if supervisor requests it
+- [x] Score pipeline E (`full-refined`) on a random 30-video split, `eval_e_n30/` (**R@1 0.654, [IoU@0.5](mailto:IoU@0.5) 0.537**, pred/GT 2.58)
+- [ ] Write-up: published grounding n=80 as context; discovery n=30 as the result
+- [ ] Full 80-video evaluation only if supervisor requests it
+
+Throwaway local re-runs of NSVA / TAN / Drop-DTW / CLIP-CP / Ollama grouping were deleted from `experiments/` and `results/htm_align/` (15 Sep 2026). Cite published paper numbers only.
+
+## n=30 (15 Sep 2026)
+
+Random 30 from HTM-Align (`data/htm_align/splits/n30.txt`), scored in `results/htm_align/eval_e_n30/`. Mean **R@1 0.654, mIoU 0.500, [IoU@0.5](mailto:IoU@0.5) 0.537, pred/GT 2.58**. Homepage demo: `-0XlcSx1lNs`.
+
+## n=40 (15 Sep 2026)
+
+Same 30 plus 10 additional videos (`data/htm_align/splits/sample_40.txt` = `n30.txt` + `extra_10.txt`), scored in `results/htm_align/eval_e_n40/`.

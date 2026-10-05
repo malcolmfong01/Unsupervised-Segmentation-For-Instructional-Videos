@@ -24,7 +24,9 @@ Triggered by the upload route via `POST http://localhost:8001/transcribe`.
 [1.45s -> 1.80s] world
 ```
 
-## 3. Process (`POST /api/process`) — web UI
+## 3. Process (`POST /api/process`) — `/lab` live UI
+
+The homepage is a recorded pipeline E exhibit and does not call this route. Live generate lives at `/lab`.
 
 Body: `{ "videoId": "..." }`
 

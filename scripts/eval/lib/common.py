@@ -12,8 +12,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_UPLOAD_DIR = REPO_ROOT / "storage" / "uploads"
 DEFAULT_HTM_VIDEO_DIR = REPO_ROOT / "data" / "htm_align" / "videos"
 DEFAULT_HTM_GT_DIR = REPO_ROOT / "data" / "htm_align" / "gt"
-DEFAULT_HTM_PREDICTIONS_DIR = REPO_ROOT / "results" / "htm_align" / "predictions"
-DEFAULT_HTM_SAMPLE_SPLIT = REPO_ROOT / "data" / "htm_align" / "splits" / "sample_30_seed42.txt"
+DEFAULT_HTM_PREDICTIONS_DIR = REPO_ROOT / "results" / "htm_align" / "predictions_refined"
+DEFAULT_HTM_EVAL_DIR = REPO_ROOT / "results" / "htm_align" / "eval_e_n30"
+DEFAULT_HTM_SAMPLE_SPLIT = REPO_ROOT / "data" / "htm_align" / "splits" / "n30.txt"
 
 
 def load_video_list(path: Path) -> list[str]:

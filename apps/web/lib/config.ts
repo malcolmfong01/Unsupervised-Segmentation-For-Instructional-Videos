@@ -43,9 +43,9 @@ export function getTranscriptionServiceUrl(): string {
   ).replace(/\/$/, "");
 }
 
-/** Best free-tier multimodal model for instructional video segmentation. */
+/** Paid / current Gemini Flash for instructional video segmentation. */
 export function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+  return process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
 }
 
 export function getGeminiTemperature(): number {

@@ -1,0 +1,9 @@
+{
+  "video_count": 30,
+  "avg_r1": 0.6539071607917516,
+  "avg_mean_iou": 0.49959712036368165,
+  "avg_iou_at_0.1": 0.8780640707450172,
+  "avg_iou_at_0.3": 0.7770074976293008,
+  "avg_iou_at_0.5": 0.5365217925368182,
+  "segmentation_profile": "htm-align"
+}

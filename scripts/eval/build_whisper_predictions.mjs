@@ -12,6 +12,7 @@ import { fileURLToPath } from "url";
 import {
   attachTranscriptionToSegments,
   buildWhisperAnchoredSegments,
+  groupWordsIntoBasePhrases,
   groupWordsIntoPhrases,
   parseWordTimestamps,
 } from "../../packages/shared/src/transcription.ts";
@@ -19,7 +20,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, "../..");
 const defaultUploadDir = path.join(repoRoot, "storage/uploads");
-const defaultOutputDir = path.join(repoRoot, "results/htm_align/predictions");
+const defaultOutputDir = path.join(repoRoot, "results/htm_align/predictions_heuristic");
 
 function loadVideoIds(argPath) {
   return fs
@@ -29,7 +30,14 @@ function loadVideoIds(argPath) {
     .filter((line) => line && !line.startsWith("#"));
 }
 
-function buildForVideo(videoId, wordFile, outputDir) {
+function phrasesForWords(words, units) {
+  if (units === "base") {
+    return groupWordsIntoBasePhrases(words, { profile: "htm-align" });
+  }
+  return groupWordsIntoPhrases(words, { profile: "htm-align" });
+}
+
+function buildForVideo(videoId, wordFile, outputDir, units) {
   const resolvedWordFile =
     wordFile || path.join(defaultUploadDir, `${videoId}_word_timestamps.txt`);
   const outputFile = path.join(outputDir, `${videoId}_segments.json`);
@@ -39,7 +47,7 @@ function buildForVideo(videoId, wordFile, outputDir) {
   }
 
   const words = parseWordTimestamps(fs.readFileSync(resolvedWordFile, "utf-8"));
-  const phrases = groupWordsIntoPhrases(words, { profile: "htm-align" });
+  const phrases = phrasesForWords(words, units);
   const anchored = buildWhisperAnchoredSegments(phrases);
   const segments = attachTranscriptionToSegments(anchored, words);
 
@@ -50,6 +58,17 @@ function buildForVideo(videoId, wordFile, outputDir) {
 
 function parseArgs(argv) {
   const listIndex = argv.indexOf("--video-list");
+  const outputIndex = argv.indexOf("--output-dir");
+  const unitsIndex = argv.indexOf("--units");
+  const outputDir =
+    outputIndex !== -1
+      ? path.resolve(argv[outputIndex + 1])
+      : defaultOutputDir;
+  const units = unitsIndex !== -1 ? argv[unitsIndex + 1] : "base";
+  if (units !== "phrases" && units !== "base") {
+    throw new Error("--units must be phrases or base");
+  }
+
   if (listIndex !== -1) {
     const listPath = argv[listIndex + 1];
     if (!listPath) {
@@ -57,31 +76,33 @@ function parseArgs(argv) {
     }
     return {
       videoIds: loadVideoIds(path.resolve(listPath)),
-      outputDir: defaultOutputDir,
+      outputDir,
+      units,
     };
   }
 
   const videoId = argv[2];
-  if (!videoId) {
+  if (!videoId || videoId.startsWith("--")) {
     throw new Error(
       "Usage: build_whisper_predictions.mjs VIDEO_ID [word_timestamps.txt]\n" +
-        "   or: build_whisper_predictions.mjs --video-list path/to/ids.txt"
+        "   or: build_whisper_predictions.mjs --video-list path/to/ids.txt [--output-dir DIR] [--units phrases|base]"
     );
   }
 
   return {
     videoIds: [videoId],
-    wordFile: argv[3],
-    outputDir: defaultOutputDir,
+    wordFile: argv[3] && !argv[3].startsWith("--") ? argv[3] : undefined,
+    outputDir,
+    units,
   };
 }
 
 try {
-  const { videoIds, wordFile, outputDir } = parseArgs(process.argv);
+  const { videoIds, wordFile, outputDir, units } = parseArgs(process.argv);
   let failures = 0;
   for (const videoId of videoIds) {
     try {
-      buildForVideo(videoId, wordFile, outputDir);
+      buildForVideo(videoId, wordFile, outputDir, units);
     } catch (error) {
       failures += 1;
       console.error(`FAIL ${videoId}: ${error.message}`);

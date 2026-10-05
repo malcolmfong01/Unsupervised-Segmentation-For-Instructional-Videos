@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_VIDEO_DIR = REPO_ROOT / "data" / "htm_align" / "videos"
 DEFAULT_LIST = REPO_ROOT / "data" / "htm_align" / "splits" / "full_80.txt"
 MIN_VALID_BYTES = 1_000_000
-YTDLP_FORMAT = "bv*+ba/b"
+YTDLP_FORMATS = ("bv*+ba/b", "18/22/b")
 
 
 def load_video_ids(path: Path, limit: int | None) -> list[str]:
@@ -31,6 +31,21 @@ def is_valid_download(target: Path) -> bool:
     return target.stat().st_size >= MIN_VALID_BYTES
 
 
+def cleanup_partials(output_dir: Path, video_id: str) -> None:
+    for leftover in output_dir.glob(f"{video_id}*"):
+        if leftover.name == f"{video_id}.mp4":
+            continue
+        leftover.unlink(missing_ok=True)
+
+
+def yt_dlp_base_args() -> list[str]:
+    args = ["--no-update", "--no-playlist", "--merge-output-format", "mp4"]
+    node = shutil.which("node")
+    if node:
+        args.extend(["--js-runtimes", f"node:{node}"])
+    return args
+
+
 def download_video(
     video_id: str,
     output_dir: Path,
@@ -46,24 +61,27 @@ def download_video(
         target.unlink()
 
     url = f"https://www.youtube.com/watch?v={video_id}"
-    cmd = [
-        *yt_dlp_cmd,
-        "-f",
-        YTDLP_FORMAT,
-        "--merge-output-format",
-        "mp4",
-        "-o",
-        str(target),
-        "--no-playlist",
-        url,
-    ]
-    subprocess.run(cmd, check=True)
+    last_error: Exception | None = None
+    for fmt in YTDLP_FORMATS:
+        cleanup_partials(output_dir, video_id)
+        cmd = [
+            *yt_dlp_cmd,
+            *yt_dlp_base_args(),
+            "-f",
+            fmt,
+            "-o",
+            str(target),
+            url,
+        ]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode == 0 and is_valid_download(target):
+            return target
+        detail = (result.stderr or result.stdout or f"yt-dlp failed ({fmt})").strip()
+        last_error = RuntimeError(detail.splitlines()[-1] if detail else f"yt-dlp failed ({fmt})")
+        if target.exists() and not is_valid_download(target):
+            target.unlink()
 
-    if not is_valid_download(target):
-        raise RuntimeError(
-            f"Downloaded file looks too small ({target.stat().st_size} bytes): {target}"
-        )
-    return target
+    raise last_error or RuntimeError(f"Download failed: {video_id}")
 
 
 def main() -> int:

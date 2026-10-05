@@ -16,7 +16,7 @@ Long instructional videos (coffee brewing, CPR, jump-starting a car, changing a 
 
 ## Production pipeline
 
-**Faster Whisper** (word-level ASR) and **Google Gemini** (multimodal segmentation and summary) power the web app. See [02-architecture.md](02-architecture.md) for system diagrams and [03-production-pipeline.md](03-production-pipeline.md) for the end-to-end flow.
+**Faster Whisper** (word-level ASR) and **Google Gemini** (multimodal segmentation and summary) power the web app. Scope and metrics: [00-requirements.md](00-requirements.md). Architecture: [02-architecture.md](02-architecture.md). End-to-end flow: [03-production-pipeline.md](03-production-pipeline.md).
 
 ## Benchmark evaluation
 

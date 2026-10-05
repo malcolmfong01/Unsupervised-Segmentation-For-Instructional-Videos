@@ -1,4 +1,4 @@
-# 10-video pilot subset of sample_30_seed42.txt for interim report ablation
+# 10-video pilot for interim report ablation
 ---0tKA3iYI
 --1tgx27xrM
 --3t0-oT8Y0

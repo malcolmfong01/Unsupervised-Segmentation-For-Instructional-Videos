@@ -202,7 +202,7 @@ Defined in [`packages/shared/src/segmentation-config.ts`](../packages/shared/src
 
 ### Segmentation
 
-**Env:** `SEGMENTATION_PROFILE=instructional` (default) or `htm-align`. When instructional, `SEGMENT_GRANULARITY=balanced` (default) or `fine`. Set in `apps/web/.env.local`; `batch_segment.py` records the active profile in `predictions/segmentation_profile.json`.
+**Env:** `SEGMENTATION_PROFILE=instructional` (default) or `htm-align`. When instructional, `SEGMENT_GRANULARITY=balanced` (default) or `fine`. Set in `apps/web/.env.local`; `batch_segment.py` records the active profile in `predictions_refined/segmentation_profile.json`.
 
 | Profile | Use | Prompt style |
 |---------|-----|----------------|

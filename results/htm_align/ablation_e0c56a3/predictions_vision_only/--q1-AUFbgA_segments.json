@@ -1,0 +1,37 @@
+[
+  {
+    "Title": "Introduce video concept",
+    "Timestamps": "0:00-0:49",
+    "Description": "The host presents the ingredients and explains how to cook a steak in the oven using a single cast-iron skillet."
+  },
+  {
+    "Title": "Season the steak",
+    "Timestamps": "0:49-2:06",
+    "Description": "Coat both sides of the steak with olive oil and liberally apply a coffee-based seasoning rub."
+  },
+  {
+    "Title": "Place steak and skillet in oven",
+    "Timestamps": "2:06-2:27",
+    "Description": "Place the seasoned steak on a wire rack inside the preheated oven along with the cast-iron skillet."
+  },
+  {
+    "Title": "Remove steak and preheat broil",
+    "Timestamps": "2:27-2:50",
+    "Description": "Remove the steak from the oven to rest and switch the oven setting to broil to superheat the skillet."
+  },
+  {
+    "Title": "Sear steak in hot skillet",
+    "Timestamps": "2:50-4:01",
+    "Description": "Melt butter and oil in the hot skillet, add the steak, flip it, and return the pan to the oven under broil."
+  },
+  {
+    "Title": "Rest steak and add pan juices",
+    "Timestamps": "4:01-4:25",
+    "Description": "Remove the steak from the skillet to rest and pour the accumulated pan juices over top."
+  },
+  {
+    "Title": "Slice and taste steak",
+    "Timestamps": "4:25-5:35",
+    "Description": "Slice into the rested steak to check the internal rare doneness and taste a piece."
+  }
+]

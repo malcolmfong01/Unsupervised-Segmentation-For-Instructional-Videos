@@ -11,6 +11,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib.common import (
+    DEFAULT_HTM_EVAL_DIR,
     DEFAULT_HTM_GT_DIR,
     DEFAULT_HTM_PREDICTIONS_DIR,
     DEFAULT_HTM_SAMPLE_SPLIT,
@@ -204,7 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_HTM_PREDICTIONS_DIR.parent,
+        default=DEFAULT_HTM_EVAL_DIR,
         help="Directory for metrics.csv and summary.json",
     )
     parser.add_argument(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { useSystemStatus } from "@/hooks/useSystemStatus";
 import type { Segment, Summary } from "@unsupervised-segmentation/shared";
 import {
@@ -17,9 +17,12 @@ import {
 import { VIDEO_READY_MESSAGE } from "./SystemStatus";
 import { SegmentTable } from "./SegmentTable";
 import { SummaryCard } from "./SummaryCard";
+import { indexAtTime, parseTimestampRange } from "@/lib/parse-timestamps";
+import { useSpanPlayback } from "@/hooks/useSpanPlayback";
 
 interface VideoProcessorProps {
   videoId: string;
+  videoRef: RefObject<HTMLVideoElement | null>;
 }
 
 interface TabPanelProps {
@@ -42,14 +45,16 @@ function TabPanel({ children, value, index }: TabPanelProps) {
   );
 }
 
-export function VideoProcessor({ videoId }: VideoProcessorProps) {
+export function VideoProcessor({ videoId, videoRef }: VideoProcessorProps) {
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState<string | null>(null);
   const [segments, setSegments] = useState<Segment[] | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(0);
-  const { geminiReady } = useSystemStatus();
+  const { geminiReady, status } = useSystemStatus();
+  const { playSpan, selectedIndex, currentTime, spanPlaying } =
+    useSpanPlayback(videoRef);
 
   async function runAll() {
     setLoading(true);
@@ -83,6 +88,20 @@ export function VideoProcessor({ videoId }: VideoProcessorProps) {
   const hasResults = segments !== null && summary !== null;
   const showGenerateButton = !hasResults;
   const showReadyHint = !hasResults && !loading;
+  const transcriptionOk = status?.transcription.ok ?? true;
+  const activeIndex =
+    segments == null
+      ? null
+      : indexAtTime(
+          segments.map((segment) => segment.Timestamps),
+          currentTime
+        );
+
+  function handleSelect(index: number) {
+    if (!segments) return;
+    const { start, end } = parseTimestampRange(segments[index].Timestamps);
+    playSpan(index, start, end);
+  }
 
   return (
     <Card>
@@ -116,6 +135,16 @@ export function VideoProcessor({ videoId }: VideoProcessorProps) {
             <Alert severity="warning">
               Language model API key not configured — set{" "}
               <code>GEMINI_API_KEY</code> in <code>apps/web/.env.local</code>.
+              This lab path will not start a Gemini call until the key is set.
+            </Alert>
+          )}
+
+          {!transcriptionOk && status && (
+            <Alert severity="warning">
+              Whisper is offline. Start{" "}
+              <code>npm run dev:transcription</code> before uploading. Live
+              generate cannot hang on a missing key, but it cannot transcribe
+              without this service.
             </Alert>
           )}
 
@@ -149,7 +178,14 @@ export function VideoProcessor({ videoId }: VideoProcessorProps) {
               </Tabs>
 
               <TabPanel value={activeTab} index={0}>
-                {segments && <SegmentTable segments={segments} />}
+                {segments && (
+                  <SegmentTable
+                    segments={segments}
+                    selectedIndex={spanPlaying ? selectedIndex : null}
+                    activeIndex={activeIndex}
+                    onSelect={handleSelect}
+                  />
+                )}
               </TabPanel>
               <TabPanel value={activeTab} index={1}>
                 {summary && <SummaryCard summary={summary} />}

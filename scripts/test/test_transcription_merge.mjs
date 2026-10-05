@@ -45,7 +45,7 @@ function attachTranscriptionToSegments(segments, words) {
 
 const benchmarkPath = path.join(
   __dirname,
-  "../reference/benchmark-results/coffee_0003_segments.json"
+  "../../apps/web/lib/demo/segments.json"
 );
 const segments = JSON.parse(fs.readFileSync(benchmarkPath, "utf-8"));
 
