@@ -11,8 +11,8 @@ import numpy as np
 from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "fyp-submission" / "figures"
-N30 = ROOT / "results" / "htm_align" / "eval_e_n30" / "metrics.csv"
+OUT = ROOT / "results" / "htm_align" / "figures"
+N40 = ROOT / "results" / "htm_align" / "eval_e_n40" / "metrics.csv"
 ABLATION = ROOT / "results" / "htm_align" / "ablation_e0c56a3"
 GT_DIR = ROOT / "data" / "htm_align" / "gt"
 PRED_DIR = ROOT / "results" / "htm_align" / "predictions_refined"
@@ -98,7 +98,7 @@ def plot_pipeline() -> None:
         "Whisper\nword clocks",
         "Phrase\npacking",
         "Gemini groups\nand titles",
-        "Refinement prompt\nasks for at most 3 s\nCode does not clamp",
+        "Boundary edit\nasks for at most 3 s\nReturned times\nare kept",
         "JSON\nTitles ignored\nby the scorer",
     ]
     fig, ax = plt.subplots(figsize=(11.2, 2.6))
@@ -223,7 +223,7 @@ def plot_scatter(rows: list[dict[str, str]]) -> None:
             edgecolors=BLACK,
             linewidths=0.8,
             zorder=3,
-            label=video_id,
+            label={"-0XlcSx1lNs": "Video 8", "--3t0-oT8Y0": "Video 3", "--8UXbprtJo": "Video 4"}[video_id],
         )
     colourbar = fig.colorbar(scatter, ax=ax)
     colourbar.set_label("IoU@0.5")
@@ -260,39 +260,72 @@ def plot_timeline(video_id: str, filename: str, title: str) -> None:
     plt.close(fig)
 
 
+def paired_difference(before_rows: list[dict[str, str]], after_rows: list[dict[str, str]], key: str) -> dict[str, float]:
+    before = {row["video_id"]: float(row[key]) for row in before_rows}
+    after = {row["video_id"]: float(row[key]) for row in after_rows}
+    ids = sorted(before)
+    delta = np.array([after[video_id] - before[video_id] for video_id in ids])
+    return bootstrap(delta)
+
+
+def split_payload(rows: list[dict[str, str]]) -> dict[str, object]:
+    ratios = np.array(
+        [
+            int(row["num_predicted"]) / int(row["num_ground_truth"])
+            for row in rows
+        ]
+    )
+    return {
+        "pred_gt_unweighted": pred_gt(rows),
+        "r1": bootstrap(np.array([float(row["r1"]) for row in rows])),
+        "iou_at_0.5": bootstrap(np.array([float(row["iou_at_0.5"]) for row in rows])),
+        "pred_gt": bootstrap(ratios),
+    }
+
+
 def main() -> None:
     style()
     OUT.mkdir(parents=True, exist_ok=True)
-    rows30 = read_metrics(N30)
-    if len(rows30) != 30:
+    rows40 = read_metrics(N40)
+    if len(rows40) != 40:
         raise SystemExit("unexpected row counts")
 
     plot_pipeline()
     ablation = plot_ablation()
-    plot_scatter(rows30)
+    plot_scatter(rows40)
     for video_id, filename, title in TIMELINE_IDS:
         plot_timeline(video_id, filename, title)
 
+    before_rows = read_metrics(ABLATION / "eval_gemini_grouped" / "metrics.csv")
+    after_rows = read_metrics(ABLATION / "eval_boundary_edit" / "metrics.csv")
+    clamped_rows = read_metrics(ABLATION / "eval_boundary_clamped" / "metrics.csv")
     payload = {
-        "n30": {
-            "pred_gt_unweighted": pred_gt(rows30),
-            "r1": bootstrap(np.array([float(row["r1"]) for row in rows30])),
-            "iou_at_0.5": bootstrap(
-                np.array([float(row["iou_at_0.5"]) for row in rows30])
-            ),
-            "pred_gt": bootstrap(
-                np.array(
-                    [
-                        int(row["num_predicted"]) / int(row["num_ground_truth"])
-                        for row in rows30
-                    ]
-                )
-            ),
-        },
+        "n40": split_payload(rows40),
         "ablation_e0c56a3": ablation,
+        "boundary_edit_pair": {
+            "n_videos": 10,
+            "r1_difference": paired_difference(before_rows, after_rows, "r1"),
+            "iou_at_0.5_difference": paired_difference(before_rows, after_rows, "iou_at_0.5"),
+            "mean_iou_difference": paired_difference(before_rows, after_rows, "mean_iou"),
+        },
+        "boundary_clamp_pair": {
+            "n_videos": 10,
+            "clamped_minus_before": {
+                "r1_difference": paired_difference(before_rows, clamped_rows, "r1"),
+                "iou_at_0.5_difference": paired_difference(before_rows, clamped_rows, "iou_at_0.5"),
+            },
+            "unclamped_minus_clamped": {
+                "r1_difference": paired_difference(clamped_rows, after_rows, "r1"),
+                "iou_at_0.5_difference": paired_difference(clamped_rows, after_rows, "iou_at_0.5"),
+            },
+        },
         "note": (
-            "Bootstrap resamples the 30 video-level scores with replacement. "
-            "It is the uncertainty of this split's mean, not a test against another paper."
+            "Bootstrap resamples video-level scores with replacement from a "
+            "generator seeded at 0. For the 40, it is the spread of that fixed "
+            "list, not a draw from all 80. For the ten-video pairs, each "
+            "difference resamples the per-video later-minus-earlier values. "
+            "boundary_clamp_pair compares the saved edit with a file that puts "
+            "endpoints moved by more than 3 seconds back to the grouping time."
         ),
     }
     (OUT / "bootstrap.json").write_text(json.dumps(payload, indent=2) + "\n")
