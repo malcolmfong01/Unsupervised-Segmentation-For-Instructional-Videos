@@ -121,19 +121,21 @@ Prerequisites: `./scripts/run-all.sh` running, `SEGMENTATION_PROFILE=htm-align` 
 ```bash
 python3 scripts/eval/convert_htm_align_gt.py
 python3 scripts/eval/download_htm_align_videos.py \
-  --video-list data/htm_align/splits/n30.txt
+  --video-list data/htm_align/splits/sample_40.txt
 
 python3 scripts/eval/batch_segment.py \
   --mode full-refined \
-  --video-list data/htm_align/splits/n30.txt \
+  --video-list data/htm_align/splits/sample_40.txt \
   --skip-transcribe --skip-existing
 
 python3 scripts/eval/evaluate_segments.py \
-  --video-list data/htm_align/splits/n30.txt \
-  --output results/htm_align/eval_e_n30
+  --predictions results/htm_align/predictions_refined \
+  --ground-truth data/htm_align/gt \
+  --video-list data/htm_align/splits/sample_40.txt \
+  --output results/htm_align/eval_e_n40
 ```
 
-Pipeline **E**: Whisper phrases → Gemini group → titles → `refineBoundaries`. Predictions: `results/htm_align/predictions_refined/`. Headline scores: `results/htm_align/eval_e_n30/` (random 30). The 40-video run is that 30 plus 10 additional videos (`eval_e_n40/`).
+Pipeline **E**: Whisper phrases → Gemini group → titles → `refineBoundaries`. Predictions: `results/htm_align/predictions_refined/`. Headline scores: `results/htm_align/eval_e_n40/` on `data/htm_align/splits/sample_40.txt` (40 videos; the draw was not recorded): start-in-interval 0.598, IoU@0.5 0.475, pred/GT 2.988. The 4 Oct 2026 four-setup table is `results/htm_align/ablation_e0c56a3/`, not the directories `evaluate_segments.py --ablation` reads.
 
 Do not score unmerged Whisper dumps: extra predicted starts inflate R@1.
 

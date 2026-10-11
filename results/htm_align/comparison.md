@@ -24,17 +24,28 @@ Do not claim E beats VINA/NSVA. Different task (chapter discovery vs sentence gr
 
 ## This repo — pipeline E (discovery)
 
-Results: `results/htm_align/eval_e_n30/` on `data/htm_align/splits/n30.txt` (random 30 from the 80). `sample_40.txt` is that same 30 plus 10 additional videos (`eval_e_n40/`).
+Results: `results/htm_align/eval_e_n40/` on `data/htm_align/splits/sample_40.txt`. Start-in-interval is the column stored as `r1`. The draw was not recorded, so this is not a verified random sample of the 80.
 
-| Method                    | n      | R@1       | mIoU      | [IoU@0.5](mailto:IoU@0.5) | pred/GT  |
-| ------------------------- | ------ | --------- | --------- | ------------------------- | -------- |
-| **E full-refined (n=30)** | **30** | **0.654** | **0.500** | **0.537**                 | **2.58** |
+| Method                    | n      | Start-in-interval | mIoU  | IoU@0.5 | pred/GT |
+| ------------------------- | ------ | ----------------- | ----- | ------- | ------- |
+| **E full-refined**        | **40** | **0.598**         | **0.462** | **0.475** | **2.988** |
 
-Oral demo tape is `-0XlcSx1lNs` (Paniaram), inside this 30.
+Oral demo tape is `-0XlcSx1lNs` (Paniaram), inside this 40.
+
+## Boundary edit on the 4 Oct grouping files (5 Oct 2026)
+
+Same ten videos as `ablation_e0c56a3`, grouping JSON held fixed, `refineBoundaries` only. Model `gemini-3.6-flash`, temperature 0.4. This is not a split of the 40-video row above.
+
+| | n | Start-in-interval | mIoU | IoU@0.5 | pred/GT |
+| --- | --- | --- | --- | --- | --- |
+| Before (gemini-grouped) | 10 | 0.632 | 0.436 | 0.371 | 3.754 |
+| After (boundary edit) | 10 | 0.636 | 0.505 | 0.534 | 3.754 |
+
+The seed-0 spread of the paired difference is −0.027–0.044 for start-in-interval and 0.079–0.245 for IoU@0.5. Six of the 68 shifts past 3 seconds are at index 29. The seventh batch-tail shift is `--SjTRJyp4w` at index 59. Putting those endpoints back leaves IoU@0.5 at 0.464.
 
 ## 10-video ablation (29 Aug 2026, `pilot_10.txt`)
 
-Used to choose E. Incomplete D/E rows were Gemini timeouts.
+Used to choose E. Incomplete D/E rows were Gemini timeouts. These rows are not the 4 Oct 2026 table in the examination report. That table is `results/htm_align/ablation_e0c56a3/`.
 
 | Row | Mode           | n   | R@1       | mIoU      | [IoU@0.1](mailto:IoU@0.1) | [IoU@0.3](mailto:IoU@0.3) | [IoU@0.5](mailto:IoU@0.5) | Uses ASR clocks |
 | --- | -------------- | --- | --------- | --------- | ------------------------- | ------------------------- | ------------------------- | --------------- |

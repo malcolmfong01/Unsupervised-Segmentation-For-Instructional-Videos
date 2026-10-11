@@ -10,9 +10,9 @@ data/htm_align/
 ├── gt/                     # Per-video GT JSON (alignable sentences only)
 ├── splits/
 │   ├── full_80.txt         # All 80 video IDs
-│   ├── n30.txt             # Random 30 from full_80
-│   ├── extra_10.txt        # 10 additional videos
-│   ├── sample_40.txt       # n30 plus those 10 additional
+│   ├── n30.txt             # Earlier slice inside sample_40; not a separate result
+│   ├── extra_10.txt        # The other part of sample_40
+│   ├── sample_40.txt       # Scored list. The draw was not recorded
 │   └── pilot_10.txt        # 10-video ablation pilot
 └── videos/                 # Downloaded MP4s (gitignored)
 ```

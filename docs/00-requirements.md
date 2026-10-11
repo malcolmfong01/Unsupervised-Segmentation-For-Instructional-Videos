@@ -23,7 +23,7 @@ This is **one-video chapter discovery**. It is not “given a narration sentence
 
 ### Evaluation (HTM-Align only for now)
 
-Script: `scripts/eval/evaluate_segments.py`. Data split: `data/htm_align/splits/n30.txt` (random 30 videos). `sample_40.txt` is that same 30 plus 10 additional videos.
+Script: `scripts/eval/evaluate_segments.py`. Data split: `data/htm_align/splits/sample_40.txt` (40 videos; the draw was not recorded). Unweighted means: start-in-interval 0.598, IoU@0.5 0.475, pred/GT 2.988.
 
 | Metric                                    | Definition                                                                                                   | Role                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
@@ -73,7 +73,7 @@ Keep a method only if **all** of these hold:
 ### Keep
 
 **1. Pipeline E (**`full-refined`**) — primary**  
-Whisper phrases → Gemini group + titles → `refineBoundaries`. Already the app. Score: **n=30, R@1 0.654, mIoU 0.500, [IoU@0.5](mailto:IoU@0.5) 0.537**, pred/GT 2.58 (`results/htm_align/eval_e_n30/`).
+Whisper phrases → Gemini group + titles → `refineBoundaries`. Already the app. Score: **n=40, start-in-interval 0.598, mIoU 0.462, IoU@0.5 0.475, pred/GT 2.988** (`results/htm_align/eval_e_n40/`).
 
 **2. Production C (**`heuristic`**) — Gemini fallback**  
 Already in `/api/segments?mode=heuristic`. Pilot n=10, R@1 0.495, [IoU@0.5](mailto:IoU@0.5) 0.280. Honest ASR chapterer when grouping API fails. Not the headline method.
@@ -92,9 +92,9 @@ Already in `/api/segments?mode=heuristic`. Pilot n=10, R@1 0.495, [IoU@0.5](mail
 
 ## What to do with remaining time
 
-1. Put **Eval 1 R@1 0.654 + [IoU@0.5](mailto:IoU@0.5) 0.537** (n=30) in the report.
+1. Put **start-in-interval 0.598 + IoU@0.5 0.475** (n=40) in the report.
 2. Keep C as fallback in the app; do not retune coalesce to chase R@1.
-3. In the write-up: compare to **published** VINA/TAN numbers with the task caveat (grounding vs chaptering, 80 vs 30). Do not re-implement them.
+3. In the write-up: compare to **published** VINA/TAN numbers with the task caveat (grounding vs chaptering, 80 vs 40). Do not re-implement them.
 
 ---
 

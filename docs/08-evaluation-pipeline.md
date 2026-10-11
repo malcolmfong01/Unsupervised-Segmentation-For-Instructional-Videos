@@ -20,7 +20,7 @@ How to run HTM-Align benchmarks, metric definitions, and expected output structu
 | D   | `gemini-grouped` | Video + ASR phrases                   | Gemini semantic grouping                |
 | E   | `full-refined`   | Video + ASR phrases + refinement pass | Gemini grouping + boundary adjustment   |
 
-Rows A and B are protocol-equivalent to published baselines (no ASR time priors). Rows C–E use Whisper timestamps as segment boundaries. The method under evaluation is **E** (`full-refined`). Headline split: `n30.txt` (random 30 from the 80 HTM-Align videos). `sample_40.txt` is that same 30 plus 10 additional videos.
+Rows A and B are protocol-equivalent to published baselines (no ASR time priors). Rows C–E use Whisper timestamps as segment boundaries. The method under evaluation is **E** (`full-refined`). Headline split: `sample_40.txt`, 40 videos whose draw was not recorded. Unweighted means: start-in-interval 0.598, IoU@0.5 0.475, pred/GT 2.988 (`results/htm_align/eval_e_n40/`).
 
 ## Scripts
 
@@ -48,17 +48,15 @@ Key flags:
 Scores predictions against ground truth.
 
 ```bash
-# Pipeline E (n=30, random 30)
+# Pipeline E (the scored 40). Rebuilds the table from saved JSON; no new model call.
 python3 scripts/eval/evaluate_segments.py \
-  --video-list data/htm_align/splits/n30.txt \
-  --output results/htm_align/eval_e_n30
-
-# Same 30 plus 10 additional videos
-python3 scripts/eval/evaluate_segments.py \
+  --predictions results/htm_align/predictions_refined \
+  --ground-truth data/htm_align/gt \
   --video-list data/htm_align/splits/sample_40.txt \
   --output results/htm_align/eval_e_n40
 
-# 10-video ablation table (A–E)
+# This reads results/htm_align/predictions_*, an earlier run.
+# The 4 Oct 2026 table is results/htm_align/ablation_e0c56a3/.
 python3 scripts/eval/evaluate_segments.py --ablation \
   --video-list data/htm_align/splits/pilot_10.txt
 ```
@@ -75,8 +73,8 @@ Key flags:
 ```
 results/htm_align/
 ├── predictions_refined/          (Row E predictions)
-├── eval_e_n30/                   (random 30)
-├── eval_e_n40/                   (same 30 plus 10 additional)
+├── eval_e_n40/                   (scored 40: 0.598 / 0.475 / pred/GT 2.988)
+├── ablation_e0c56a3/             (4 Oct 2026 four-setup run; not what --ablation reads)
 ├── predictions_vision_only/      (Row A, 10-video ablation)
 ├── predictions_vision_text/      (Row B, 10-video ablation)
 ├── predictions_heuristic/        (Row C, 10-video ablation)
@@ -89,9 +87,9 @@ results/htm_align/
 | File                                  | Description                                              |
 | ------------------------------------- | -------------------------------------------------------- |
 | `data/htm_align/splits/full_80.txt`   | All 80 HTM-Align videos                                  |
-| `data/htm_align/splits/n30.txt`       | Random 30 from `full_80.txt` (headline split)            |
-| `data/htm_align/splits/extra_10.txt`  | 10 additional videos                                     |
-| `data/htm_align/splits/sample_40.txt` | `n30.txt` plus those 10 additional videos                |
+| `data/htm_align/splits/n30.txt`       | Earlier slice. Not a separate reported result.           |
+| `data/htm_align/splits/extra_10.txt`  | The other part of `sample_40.txt`.                       |
+| `data/htm_align/splits/sample_40.txt` | Scored list: `n30.txt` plus `extra_10.txt`. The draw was not recorded. |
 | `data/htm_align/splits/pilot_10.txt`  | 10-video pilot for interim report                        |
 
 ## Prerequisites

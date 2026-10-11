@@ -65,16 +65,16 @@ Post-experiment cleanup pass:
 
 ## Pending
 
-- [x] Score pipeline E (`full-refined`) on a random 30-video split, `eval_e_n30/` (**R@1 0.654, [IoU@0.5](mailto:IoU@0.5) 0.537**, pred/GT 2.58)
-- [ ] Write-up: published grounding n=80 as context; discovery n=30 as the result
+- [x] Score pipeline E (`full-refined`) on the 40-video list, `eval_e_n40/` (start-in-interval 0.598, IoU@0.5 0.475, pred/GT 2.988)
+- [ ] Write-up: published grounding n=80 as context; discovery n=40 as the result
 - [ ] Full 80-video evaluation only if supervisor requests it
 
 Throwaway local re-runs of NSVA / TAN / Drop-DTW / CLIP-CP / Ollama grouping were deleted from `experiments/` and `results/htm_align/` (15 Sep 2026). Cite published paper numbers only.
 
-## n=30 (15 Sep 2026)
-
-Random 30 from HTM-Align (`data/htm_align/splits/n30.txt`), scored in `results/htm_align/eval_e_n30/`. Mean **R@1 0.654, mIoU 0.500, [IoU@0.5](mailto:IoU@0.5) 0.537, pred/GT 2.58**. Homepage demo: `-0XlcSx1lNs`.
-
 ## n=40 (15 Sep 2026)
 
-Same 30 plus 10 additional videos (`data/htm_align/splits/sample_40.txt` = `n30.txt` + `extra_10.txt`), scored in `results/htm_align/eval_e_n40/`.
+Scored list (`data/htm_align/splits/sample_40.txt`), in `results/htm_align/eval_e_n40/`. The draw was not recorded. Unweighted means: start-in-interval 0.598, mIoU 0.462, IoU@0.5 0.475, pred/GT 2.988. Homepage demo: `-0XlcSx1lNs`.
+
+## Boundary edit on the saved grouping files (5 Oct 2026)
+
+Input: `results/htm_align/ablation_e0c56a3/predictions_gemini_grouped/` (4 Oct, ten videos). Caller: `apps/web/scripts/refine-saved-segments.ts`, which calls `refineBoundaries` only. Model `gemini-3.6-flash`, temperature 0.4. Output: `predictions_boundary_edit/`. Score: `eval_boundary_edit/`. Start-in-interval changes by 0.004, from 0.632 to 0.636, with a seed-0 paired-difference spread of −0.027–0.044. IoU@0.5 changes by 0.163, from 0.371 to 0.534, with a seed-0 paired-difference spread of 0.079–0.245. pred/GT stays 3.754. Six of the 68 shifts past 3 seconds are at index 29. The seventh batch-tail shift is `--SjTRJyp4w` at index 59. Restoring endpoints that moved by more than 3 seconds leaves IoU@0.5 at 0.464, so 0.093 of the 0.163 remains and 0.070 is those shifts. This pair does not split the 40-video score.

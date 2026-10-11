@@ -1,1 +1,1 @@
-Same 30 as `eval_e_n30/` plus 10 additional videos: `data/htm_align/splits/sample_40.txt` (`n30.txt` + `extra_10.txt`).
+The scored list: `data/htm_align/splits/sample_40.txt`. The draw was not recorded. Unweighted means: start-in-interval 0.598, IoU@0.5 0.475, pred/GT 2.988. Seed-0 percentile spreads: 0.532–0.660, 0.416–0.535, 2.508–3.523.
