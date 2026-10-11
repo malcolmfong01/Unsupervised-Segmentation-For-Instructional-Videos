@@ -77,17 +77,6 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 | `run_ablation_all.sh` | Run all 5 ablation modes sequentially |
 | `convert_htm_align_gt.py` | Download + convert HTM-Align JSON to per-video GT |
 | `download_htm_align_videos.py` | Download HTM-Align videos via yt-dlp |
-| `convert_crosstask_gt.py` | Download + convert CrossTask annotations to GT JSON |
-
-### Research (`scripts/research/`) — historical, not used by active pipeline
-
-| Script | Role |
-|--------|------|
-| `extract_frames.py` | 1 FPS frame export |
-| `scene_detect.py` | PySceneDetect scene splits |
-| `cluster_frames.py` | ResNet + KMeans clustering |
-| `caption_image.py` | BLIP captions |
-
 ### Test (`scripts/test/`)
 
 | Script | Role |
@@ -101,9 +90,6 @@ See [scripts/README.md](../scripts/README.md) for the full index.
 
 | Path | Role |
 |------|------|
-| `data/benchmark-videos/` | Benchmark `.mpg` sets (large files gitignored) |
 | `data/htm_align/` | HTM-Align annotations, GT, splits |
-| `data/crosstask/` | CrossTask GT (stretch) |
 | `results/` | Eval outputs (predictions tracked; logs gitignored) |
-| `legacy/` | Gitignored archive (Alan Flask app + old `reference/` kit) |
 | `storage/uploads/` | Runtime uploads and outputs (gitignored) |

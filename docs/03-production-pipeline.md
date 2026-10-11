@@ -44,7 +44,7 @@ Used by the **Generate results** button. Runs segments and summary in parallel a
 
 Body: `{ "videoId": "..." }`
 
-Same segmentation flow as step 3, but segment-only. Saves `{videoId}_segments.json` and returns the segment array. Used by batch eval scripts (`NEXT.md`).
+Same segmentation flow as step 3, but segment-only. Saves `{videoId}_segments.json` and returns the segment array. Used by the batch eval script (`scripts/eval/batch_segment.py`).
 
 ## 5. Summary (`POST /api/summary`) — standalone
 

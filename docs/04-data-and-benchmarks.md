@@ -1,42 +1,5 @@
 # Data and Benchmarks
 
-## Benchmark videos (`data/benchmark-videos/`)
-
-Benchmark instructional videos for five task domains. Files are primarily `.mpg` (MPEG-1/2 program stream). Large `.mpg` files are **gitignored**; see `data/benchmark-videos/README.md`.
-
-```
-data/benchmark-videos/
-├── ground-truths.txt      # Manual segment boundaries (Making Coffee)
-├── making-coffee.mp4      # Demo video referenced in ground truths
-├── coffee/                # coffee_0001.mpg … coffee_0030.mpg
-├── cpr/                   # CPR instructional videos
-├── jump-car/              # Jump-start battery videos
-├── change-tire/           # Tire change videos
-└── repot/                 # Repotting videos (~29 files)
-```
-
-**Total:** ~149 videos.
-
-### Ground truth format (`ground-truths.txt`)
-
-Two annotation styles for the same “Making Coffee” video:
-
-1. **Visual changes** — Boundaries based on camera/scene cuts
-2. **Actual content** — Boundaries based on instructional steps (preferred for evaluation)
-
-Example (content-based):
-
-```
-0:00-0:43 - Introduction
-0:44-1:17 - Talk about Expresso
-1:18-1:32 - Grinding the coffee
-...
-```
-
-Timestamps use `MM:SS` ranges with human-readable labels.
-
-Alan’s July 2025 10-video kit (Flask screenshots, count-accuracy xlsx, old report) is in gitignored `legacy/reference/`. It is not loaded at runtime.
-
 ## Segment JSON schema (product / eval predictions)
 
 ```json
