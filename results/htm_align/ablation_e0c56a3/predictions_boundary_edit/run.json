@@ -1,0 +1,95 @@
+{
+  "started_at": "2026-10-05T05:53:39.943Z",
+  "model": "gemini-3.6-flash",
+  "temperature": 0.4,
+  "segmentation_profile": "htm-align",
+  "input_dir": "results/htm_align/ablation_e0c56a3/predictions_gemini_grouped",
+  "output_dir": "results/htm_align/ablation_e0c56a3/predictions_boundary_edit",
+  "video_list": "data/htm_align/splits/pilot_10.txt",
+  "grouping_rerun": false,
+  "labeling_rerun": false,
+  "transcription_rerun": false,
+  "videos": [
+    {
+      "video_id": "---0tKA3iYI",
+      "status": "done",
+      "input_segments": 59,
+      "output_segments": 59,
+      "input_sha256": "0d92b5e2759e5467b9e317c217a70431feef02de83beef53a154f50a1953f781",
+      "elapsed_sec": 73
+    },
+    {
+      "video_id": "--1tgx27xrM",
+      "status": "done",
+      "input_segments": 37,
+      "output_segments": 37,
+      "input_sha256": "3b62ef74253a6d6fb1bc6b602cf52e31b25bd12a4a7245f6f2552bb4e933c1ab",
+      "elapsed_sec": 75
+    },
+    {
+      "video_id": "--3t0-oT8Y0",
+      "status": "done",
+      "input_segments": 47,
+      "output_segments": 47,
+      "input_sha256": "edff1ce668b64a7f95307d53479c99bd393b8c9494a8d984d085826d001dee85",
+      "elapsed_sec": 63
+    },
+    {
+      "video_id": "--8UXbprtJo",
+      "status": "done",
+      "input_segments": 57,
+      "output_segments": 57,
+      "input_sha256": "fac15890cfaa041b92fc51f7742d2bfee6cd0744dcf73e109332be13e226249e",
+      "elapsed_sec": 65
+    },
+    {
+      "video_id": "--SjTRJyp4w",
+      "status": "done",
+      "input_segments": 81,
+      "output_segments": 81,
+      "input_sha256": "2a9cbf165cc6b008582295362f091353933dd02f2299ee525aa8f9ba2a096996",
+      "elapsed_sec": 166
+    },
+    {
+      "video_id": "--nFF98UaVQ",
+      "status": "done",
+      "input_segments": 47,
+      "output_segments": 47,
+      "input_sha256": "2fc13fad8dd40f9d68ec523e2b2a4cb354261cf50df3350b7fc552c82d5a4b84",
+      "elapsed_sec": 45
+    },
+    {
+      "video_id": "--q1-AUFbgA",
+      "status": "done",
+      "input_segments": 46,
+      "output_segments": 46,
+      "input_sha256": "a86296cee280447e1c405f7d917decc17214e8898e9633a736cc62898f0508c5",
+      "elapsed_sec": 55
+    },
+    {
+      "video_id": "-0XlcSx1lNs",
+      "status": "done",
+      "input_segments": 24,
+      "output_segments": 24,
+      "input_sha256": "5d76e58c6f1ee0a0f30e459085c39f8cc94c240c956f8e16cc0b4a85db8ccee7",
+      "elapsed_sec": 30
+    },
+    {
+      "video_id": "-0eTOyyuAO0",
+      "status": "done",
+      "input_segments": 44,
+      "output_segments": 44,
+      "input_sha256": "81a1ec0e48665e7cb785e665f0769c14989eb958a861db7e9992b74fba06ee38",
+      "elapsed_sec": 129
+    },
+    {
+      "video_id": "-0lAgl6HalI",
+      "status": "done",
+      "input_segments": 52,
+      "output_segments": 52,
+      "input_sha256": "250f7f3a7ebc24707f06f43bf4a6d2d7bc3747572fb50cd8550d33182c3d51fc",
+      "elapsed_sec": 172
+    }
+  ],
+  "finished_at": "2026-10-05T06:08:13.208Z"
+}

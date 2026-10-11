@@ -1,0 +1,1 @@
+Endpoints from `../predictions_boundary_edit/` with any move of more than 3 seconds put back to `../predictions_gemini_grouped/`. No model call. Writer: `scripts/eval/audit_boundary_edit.py`. Score: `../eval_boundary_clamped/`.
