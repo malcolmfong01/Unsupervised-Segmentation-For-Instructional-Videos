@@ -5,7 +5,7 @@ import { parseWordTimestamps, type WordEntry } from "@unsupervised-segmentation/
 import { getUploadDir } from "../config";
 
 const FILE_POLL_MS = 1000;
-const FILE_POLL_MAX_ATTEMPTS = 120;
+const FILE_POLL_MAX_ATTEMPTS = 600;
 const DEFAULT_MIME_TYPE = "video/mp4";
 
 let cachedClient: GoogleGenAI | null = null;
