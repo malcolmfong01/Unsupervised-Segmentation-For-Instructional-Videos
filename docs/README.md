@@ -8,7 +8,7 @@ Install and run: [SETUP.md](../SETUP.md). Project summary: [README.md](../README
 
 | Doc | Contents |
 |-----|----------|
-| `fyp-submission/Final_Report_Malcolm_Fong_Cheng_Hong.docx` | Final FYP report (local Google Drive folder, gitignored) |
+| [submission/Malcolm Fong FYP Final Report.docx](submission/Malcolm%20Fong%20FYP%20Final%20Report.docx) | Final FYP report, with the PDF beside it |
 | [00-requirements.md](00-requirements.md) | Supervisor spec: product, Eval 1 R@1, IoU@0.5, in/out of scope |
 | [01-project-overview.md](01-project-overview.md) | Goals, video domains, benchmark notes |
 | [02-architecture.md](02-architecture.md) | System diagrams, components, dependencies |

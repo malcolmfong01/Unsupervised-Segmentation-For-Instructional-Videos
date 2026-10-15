@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 VIDEO_ID = "-0XlcSx1lNs"
-OUT = ROOT / "docs" / "fyp-submission" / "video-8-steps.png"
+OUT = ROOT / "results" / "htm_align" / "figures" / "video-8-steps.png"
 FRAME_DIR = Path("/tmp/fyp_review/video8-frames")
 FRAME_COUNT = 8
 SHOWN_FRACTION = 1 / 3

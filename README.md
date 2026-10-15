@@ -21,7 +21,7 @@ Published VINA / NSVA / TAN numbers are sentence **grounding** on 80 videos. Do 
 | Doc                                                | What it is                                                     |
 | -------------------------------------------------- | -------------------------------------------------------------- |
 | [SETUP.md](SETUP.md)                               | Install, run, `/lab`, eval commands, troubleshooting           |
-| `docs/fyp-submission/Final_Report_Malcolm_Fong_Cheng_Hong.docx` | Final FYP report (local Google Drive folder, gitignored) |
+| [docs/submission/Malcolm Fong FYP Final Report.docx](docs/submission/Malcolm%20Fong%20FYP%20Final%20Report.docx) | Final FYP report, with the PDF beside it |
 | [docs/00-requirements.md](docs/00-requirements.md) | Supervisor spec (product + Eval 1 / [IoU@0.5](mailto:IoU@0.5)) |
 | [docs/README.md](docs/README.md)                   | Architecture, pipeline, eval, experiment log                   |
 

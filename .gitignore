@@ -68,8 +68,5 @@ data/htm_align/checkpoints/
 # Homepage demo tape (copy from data/htm_align/videos/-0XlcSx1lNs.mp4)
 apps/web/public/demo/*.mp4
 
-# Google Drive drop folder (final report .docx and its copy)
-docs/fyp-submission/
-
 # Machine-local launchd unit (absolute paths)
 scripts/eval/com.fyp.pipeline-e.plist
