@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "eval"))
 
@@ -26,6 +28,7 @@ from lib.io import (  # noqa: E402
     resolve_prediction_path,
 )
 from lib.metrics import Interval, evaluate_video  # noqa: E402
+from plot_fyp_figures import bootstrap  # noqa: E402
 
 RESULTS = ROOT / "results" / "htm_align"
 GROUND_TRUTH_DIR = ROOT / "data" / "htm_align" / "gt"
@@ -120,6 +123,22 @@ def simple_step_lists() -> dict[str, Scores]:
     for step in GRID_STEP_SECONDS:
         table[f"grid_{step}"] = score({v: fixed_grid(v, step) for v in VIDEOS})
     return table
+
+
+def pipeline_minus_baselines(metric: str = "iou_at_0.5") -> dict[str, dict[str, float]]:
+    """Per-video pipeline score minus each simple step list, resampled like the report's other ranges."""
+    pipeline = {v: predictions(FORTY_VIDEO_PREDICTIONS, v) for v in VIDEOS}
+    baselines = {
+        "even": {v: evenly_spaced_cuts(s) for v, s in pipeline.items()},
+        **{f"grid_{step}": {v: fixed_grid(v, step) for v in VIDEOS} for step in GRID_STEP_SECONDS},
+    }
+    pipeline_scores = np.array([evaluate_video(pipeline[v], list(ground_truth(v)))[metric] for v in VIDEOS])
+    return {
+        name: bootstrap(pipeline_scores - np.array(
+            [evaluate_video(steps[v], list(ground_truth(v)))[metric] for v in VIDEOS]
+        ))
+        for name, steps in baselines.items()
+    }
 
 
 # ---------------------------------------------------------------- refinement checks
@@ -237,6 +256,7 @@ def collect() -> dict:
     start_move, end_move = average_boundary_moves()
     return {
         "simple": simple_step_lists(),
+        "pipeline_minus_baselines": pipeline_minus_baselines(),
         "extensions": end_extension_scores(),
         "runs": september_versus_october(),
         "held_out": held_out_scores(),
